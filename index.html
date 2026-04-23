@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI轉型運營框架</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1a1a18;--ink2:#444441;--ink3:#888780;
+  --paper:#f5f2eb;--paper2:#ece8df;--paper3:#e2ddd4;
+  --coral:#C8472A;--coral-l:#FAECE7;
+  --blue:#185FA5;--blue-l:#E6F1FB;
+  --teal:#0F6E56;--teal-l:#E1F5EE;
+  --amber:#854F0B;--amber-l:#FAEEDA;
+  --purple:#534AB7;--purple-l:#EEEDFE;
+  --gray-l:#F1EFE8;
+  --border:rgba(26,26,24,.1);--border2:rgba(26,26,24,.2);
+  --sidebar:220px;--header:56px;--r:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh}
+.header{position:fixed;top:0;left:0;right:0;height:var(--header);background:var(--ink);border-bottom:2px solid var(--coral);display:flex;align-items:center;padding:0 28px;z-index:100;gap:16px}
+.header-title{font-family:'Noto Serif TC',serif;font-size:14px;font-weight:600;color:var(--paper);letter-spacing:.06em}
+.header-tag{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink3)}
+.sidebar{position:fixed;top:var(--header);left:0;bottom:0;width:var(--sidebar);background:var(--ink);overflow-y:auto;z-index:90;padding:12px 0}
+.sidebar::-webkit-scrollbar{width:3px}.sidebar::-webkit-scrollbar-thumb{background:var(--coral)}
+.sg{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--coral);padding:10px 18px 4px;font-family:'IBM Plex Mono',monospace}
+.tb{display:block;width:100%;text-align:left;background:none;border:none;cursor:pointer;padding:8px 18px 8px 22px;font-size:12px;font-family:'Noto Sans TC',sans-serif;color:rgba(245,242,235,.55);transition:all .18s;line-height:1.4;position:relative}
+.tb:hover{color:var(--paper);background:rgba(255,255,255,.04)}
+.tb.active{color:var(--paper);background:rgba(200,71,42,.15)}
+.tb.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--coral)}
+.tn{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--coral);margin-right:6px;opacity:.8}
+.content{margin-left:var(--sidebar);margin-top:var(--header)}
+.tp{display:none}.tp.active{display:block}
+.pd{background:var(--paper2);border-bottom:2px solid var(--paper3);padding:28px 36px 32px}
+.pt{padding:36px 36px 60px;background:var(--paper)}
+.ptitle{font-family:'Noto Serif TC',serif;font-size:24px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.pdesc{font-size:13px;color:var(--ink3);line-height:1.7;margin-bottom:0}
+
+/* diagram */
+.db{border-radius:var(--r);padding:13px 16px}
+.dt{font-size:13px;font-weight:700;margin-bottom:4px;line-height:1.3}
+.ds{font-size:11px;line-height:1.6}
+.dtag{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.06em;padding:2px 8px;border-radius:3px;margin-bottom:6px}
+.dr{display:flex;gap:8px;width:100%}.dr .db{flex:1}
+.da{display:flex;flex-direction:column;align-items:center;padding:5px 0}
+.dal{width:3px}.dah{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent}
+.dlbl{font-size:10px;color:var(--ink3);text-align:center;margin:2px 0}
+.dfl{font-size:10px;color:var(--ink3);text-align:center;padding:5px 0 2px;font-weight:500}
+.dfb{height:2px;background:#ccc;opacity:.55;margin:0 32px}
+.dv{width:2px;height:14px;background:#ccc;opacity:.55;margin:0 auto}
+
+/* colours */
+.c0{background:var(--ink);color:var(--paper)}.c0 .ds{color:rgba(245,242,235,.72)}
+.c1{background:var(--coral);color:#fff}.c1 .ds{color:rgba(255,255,255,.82)}
+.c2{background:var(--coral-l);border:2px solid var(--coral);color:#712B13}.c2 .ds{color:#993C1D}
+.c3{background:var(--blue-l);border:2.5px dashed var(--blue);color:#042C53}.c3 .ds{color:var(--blue)}
+.c4{background:var(--amber-l);border:2.5px dashed var(--amber);color:#412402}.c4 .ds{color:var(--amber)}
+.c5{background:var(--teal);color:#fff}.c5 .ds{color:rgba(255,255,255,.82)}
+.c6{background:var(--teal-l);border:2px solid var(--teal);color:#085041}.c6 .ds{color:var(--teal)}
+.c7{background:var(--purple-l);border:2px solid var(--purple);color:#26215C}.c7 .ds{color:var(--purple)}
+.c8{background:var(--gray-l);border:1.5px solid #B4B2A9;color:var(--ink2)}.c8 .ds{color:var(--ink3)}
+
+.ac .dal{background:var(--coral);opacity:.65}.ac .dah{border-top-color:var(--coral);opacity:.65}
+.at .dal{background:var(--teal);opacity:.65}.at .dah{border-top-color:var(--teal);opacity:.65}
+.ag .dal{background:#999;opacity:.4}.ag .dah{border-top-color:#999;opacity:.4}
+
+.outs{display:flex;gap:8px;width:100%}
+.out{flex:1;border-radius:7px;padding:10px 12px}
+.ot{font-size:11px;font-weight:700;margin-bottom:3px}
+.ob{font-size:10px;line-height:1.4}
+.og{background:var(--teal-l);border:1.5px solid var(--teal);color:#085041}
+.oa{background:var(--amber-l);border:1.5px solid var(--amber);color:#412402}
+.or{background:var(--coral-l);border:1.5px solid var(--coral);color:#712B13}
+
+.rbox{background:var(--amber-l);border:2px dashed var(--amber);border-radius:7px;padding:10px 14px;font-size:11px;color:#412402;line-height:1.6;margin:8px 0}
+.rbox strong{display:block;font-size:12px;color:#633806;margin-bottom:3px}
+.nbox{background:#fffef5;border:1.5px solid #d4c060;border-radius:7px;padding:10px 14px;font-size:11px;color:#555;line-height:1.6;margin-top:8px}
+.nbox strong{color:var(--ink);font-size:12px}
+.tbar{width:100%;border-radius:7px;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.tbartitle{font-size:12px;font-weight:700;flex-shrink:0}
+.tbd{display:flex;align-items:center;gap:5px;font-size:10px}
+.tbdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* detail */
+h2{font-family:'Noto Serif TC',serif;font-size:18px;font-weight:600;color:var(--ink);margin:36px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--coral)}
+h3{font-family:'Noto Serif TC',serif;font-size:15px;font-weight:600;color:var(--ink);margin:24px 0 10px}
+h4{font-size:13px;font-weight:600;color:var(--ink);margin:18px 0 7px}
+p{font-size:13px;line-height:1.85;color:var(--ink2);margin-bottom:10px}
+ul,ol{padding-left:20px;margin-bottom:10px}
+li{font-size:13px;line-height:1.8;color:var(--ink2);margin-bottom:3px}
+li strong,strong{color:var(--ink);font-weight:600}
+.card{background:white;border:1px solid var(--border);border-radius:var(--r);padding:18px 22px;margin-bottom:12px}
+.cacc{border-left:3px solid var(--coral);background:rgba(200,71,42,.06);padding:14px 18px;border-radius:0 var(--r) var(--r) 0;margin-bottom:12px}
+.cdk{background:var(--ink);color:var(--paper);padding:20px 22px;border-radius:var(--r);margin-bottom:12px}
+.cdk p,.cdk li{color:rgba(245,242,235,.78)}.cdk h3,.cdk h4,.cdk strong{color:white}
+.hl{background:rgba(200,71,42,.07);border:1px solid rgba(200,71,42,.2);border-radius:var(--r);padding:14px 18px;margin:14px 0}
+.notice{background:var(--paper2);border:1px solid var(--border2);border-radius:var(--r);padding:12px 16px;font-size:12px;color:var(--ink2);line-height:1.7;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:12px;margin:12px 0}
+th{background:#444441;color:var(--paper);text-align:left;padding:9px 13px;font-weight:500;font-size:11px}
+td{padding:9px 13px;border-bottom:1px solid var(--border);color:var(--ink2);vertical-align:top;line-height:1.6}
+tr:hover td{background:var(--paper2)}
+.ti{display:inline-block;background:var(--coral);color:white;font-size:9px;font-family:'IBM Plex Mono',monospace;padding:2px 7px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.lgr{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:16px;padding-top:12px;border-top:1px solid var(--border2);font-size:10px;color:var(--ink3)}
+.lgi{display:flex;align-items:center;gap:5px}
+.lgd{width:9px;height:9px;border-radius:50%}
+.sp{height:8px}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-title">AI 轉型運營框架</div>
+  <div class="header-tag">v2.0 · 2026</div>
+</header>
+
+<nav class="sidebar">
+  <div class="sg">入口</div>
+  <button class="tb active" onclick="st('t1',this)"><span class="tn">01</span>框架入口</button>
+  <button class="tb" onclick="st('t2',this)"><span class="tn">02</span>為什麼現在要動</button>
+  <button class="tb" onclick="st('t3',this)"><span class="tn">03</span>全局框架流程圖</button>
+  <div class="sg">主幹板塊</div>
+  <button class="tb" onclick="st('t4',this)"><span class="tn">04</span>地基與前置條件</button>
+  <button class="tb" onclick="st('t5',this)"><span class="tn">05</span>職能影響評估</button>
+  <button class="tb" onclick="st('t6',this)"><span class="tn">06</span>場景選擇與工作流</button>
+  <button class="tb" onclick="st('t7',this)"><span class="tn">07</span>試點設計與規模化</button>
+  <button class="tb" onclick="st('t8',this)"><span class="tn">08</span>組織設計與人才策略</button>
+  <button class="tb" onclick="st('t9',this)"><span class="tn">09</span>AI管理視角與治理</button>
+  <div class="sg">執行工具</div>
+  <button class="tb" onclick="st('t10',this)"><span class="tn">10</span>執行支撐</button>
+  <div class="sg">外部參考</div>
+  <button class="tb" onclick="st('t11',this)"><span class="tn">11</span>外部參考與框架治理</button>
+  <div class="sg">總結</div>
+  <button class="tb" onclick="st('t12',this)"><span class="tn">12</span>Takeout</button>
+</nav>
+
+<main class="content">
+
+<!-- ══════════ TAB 1 ══════════ -->
+<div class="tp active" id="t1">
+<div class="pd">
+  <div class="tbar" style="background:var(--teal-l);border:1.5px solid var(--teal);margin-bottom:12px">
+    <div class="tbartitle" style="color:#085041">這份框架是什麼</div>
+    <div style="font-size:11px;color:var(--teal)">不是一份報告，而是一個持續使用的工具。每個決策都有邏輯依據，每個板塊都知道前提、輸出、和其他板塊怎麼連動。</div>
+  </div>
+  <!-- 頁籤總覽 -->
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+    <!-- 最重要：珊瑚紅深 -->
+    <div class="db c1" style="grid-column:1/-1">
+      <div class="dt">頁籤03：全局框架流程圖</div>
+      <div class="ds">主幹因果鏈・版本A/B並列・反推路徑・企業類型定位　→　建議最先看這頁</div>
+    </div>
+    <!-- 主幹板塊：珊瑚紅淺 -->
+    <div class="db c2"><div class="dtag" style="background:var(--coral-l);color:var(--coral)">主幹序列</div><div class="dt" style="font-size:12px">04 地基與前置條件</div><div class="ds" style="font-size:10px">輸出：關鍵環節清單・底線原則・優先推進清單</div></div>
+    <div class="db c2"><div class="dtag" style="background:var(--coral-l);color:var(--coral)">主幹序列</div><div class="dt" style="font-size:12px">05 職能影響評估</div><div class="ds" style="font-size:10px">輸出：六維度矩陣・戰略動機標籤・人力轉型清單</div></div>
+    <div class="db c2"><div class="dtag" style="background:var(--coral-l);color:var(--coral)">主幹序列</div><div class="dt" style="font-size:12px">06 場景選擇與工作流</div><div class="ds" style="font-size:10px">輸出：選定場景・財務模型・人機分工說明書</div></div>
+    <!-- 試點前必須完成：琥珀色 -->
+    <div class="db c4"><div class="dtag" style="background:var(--amber-l);color:var(--amber)">試點驗證</div><div class="dt" style="font-size:12px">07 試點設計與規模化</div><div class="ds" style="font-size:10px">輸出：試點結論・成效數據・規模化計畫</div></div>
+    <!-- 組織建立：綠色淺 -->
+    <div class="db c6"><div class="dtag" style="background:var(--teal-l);color:var(--teal)">組織建立</div><div class="dt" style="font-size:12px">08 組織設計與人才策略</div><div class="ds" style="font-size:10px">前提：試點規模化完成・老闆親自參與</div></div>
+    <div class="db c6"><div class="dtag" style="background:var(--teal-l);color:var(--teal)">貫穿全程</div><div class="dt" style="font-size:12px">09 AI管理視角與治理</div><div class="ds" style="font-size:10px">三層架構・四維度治理・三道防線</div></div>
+    <!-- 執行支撐：紫色 -->
+    <div class="db c7"><div class="dtag" style="background:var(--purple-l);color:var(--purple)">執行工具</div><div class="dt" style="font-size:12px">10 執行支撐</div><div class="ds" style="font-size:10px">統籌角色・各職能行動指南・現況盤點工具</div></div>
+    <!-- 外部參考：灰色 -->
+    <div class="db c8"><div class="dtag" style="background:var(--gray-l);color:var(--ink2)">外部參考</div><div class="dt" style="font-size:12px">11 外部參考與框架治理</div><div class="ds" style="font-size:10px">四類型企業差異・競爭情報框架・台積電案例</div></div>
+    <!-- 為什麼現在要動：黑底 -->
+    <div class="db c0" style="grid-column:1/-1">
+      <div class="dt" style="font-size:12px">02 為什麼現在要動</div>
+      <div class="ds">全球數據・標竿企業・製造業同行・失敗模式・窗口期　→　建立外部壓力感</div>
+    </div>
+    <!-- 總結：珊瑚紅 -->
+    <div class="db c1" style="grid-column:1/-1">
+      <div class="dt" style="font-size:12px">12 Takeout</div>
+      <div class="ds">11條重要觀念＋8條CEO推進事項　→　看完前11頁後的總結</div>
+    </div>
+  </div>
+  <!-- 誰看什麼 -->
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
+    <div class="db c8"><div class="dt" style="font-size:12px;color:var(--coral)">總經理</div><div class="ds" style="font-size:10px">必看：01・02・03・12｜深度看：每板塊核心邏輯和需要決策的問題</div></div>
+    <div class="db c8"><div class="dt" style="font-size:12px;color:var(--coral)">HR負責人</div><div class="ds" style="font-size:10px">必看：全部｜重點：05・08・09・10</div></div>
+    <div class="db c8"><div class="dt" style="font-size:12px;color:var(--coral)">IT負責人</div><div class="ds" style="font-size:10px">必看：04（數據）・06・09（資安）・10</div></div>
+    <div class="db c8"><div class="dt" style="font-size:12px;color:var(--coral)">各部門主管</div><div class="ds" style="font-size:10px">必看：02・05・06工作流・10各職能指南</div></div>
+  </div>
+</div>
+<div class="pt">
+  <div style="margin-bottom:24px"><div class="ptitle">框架入口</div><div class="pdesc">這份框架是什麼、誰應該看什麼、怎麼用</div></div>
+  <h2>第一次使用的順序</h2>
+  <div class="card"><h4>步驟一：頁籤03 全局框架流程圖</h4><p>理解整個框架的因果鏈邏輯，知道每個板塊的前提和輸出，板塊之間怎麼連動。五分鐘。</p></div>
+  <div class="card"><h4>步驟二：頁籤02 為什麼現在要動</h4><p>建立外部壓力感，理解不動的代價是什麼，以及製造業同行在做什麼。十分鐘。</p></div>
+  <div class="card"><h4>步驟三：頁籤11 外部參考與框架治理</h4><p>確認公司的類型定位，知道哪些龍頭企業的做法絕對不能照抄。十分鐘。</p></div>
+  <div class="card"><h4>步驟四：根據自己的角色進入對應板塊</h4><p>參照上方的「誰看什麼」導引。</p></div>
+  <h2>持續使用的四個觸發點</h2>
+  <div class="card"><h4>每次重大決策前</h4><p>場景選擇、投資決策、組織調整、人員去留等決策前，回來看對應的板塊，確認決策有框架邏輯支撐。</p></div>
+  <div class="card"><h4>每季度成效評估後</h4><p>成效評估完成之後，回來看反推路徑，判斷是否需要重新校準職能影響評估或價值創造路徑。</p></div>
+  <div class="card"><h4>每次競爭情報更新後</h4><p>把新的競爭情報輸入進來，判斷是否需要調整場景選擇的優先順序或執行節奏。</p></div>
+  <div class="card"><h4>外部環境發生重大變化時</h4><p>客戶提出新要求、競爭對手有重大動作、產業出現重大技術突破，立刻回來看框架。</p></div>
+  <h2>設計原則</h2>
+  <div class="cdk">
+    <h4>原則一：因果鏈邏輯，不是並行推進</h4><p>每個板塊都是上一個的輸出，缺少前提就無法設計。</p>
+    <h4>原則二：從終態往回推，不是從現在往前看</h4><p>先定義AI充分發展後這個職能應該是什麼樣子，再設計過渡路徑。</p>
+    <h4>原則三：系統串接與知識庫貫穿所有板塊</h4><p>每個板塊設計時都要同步問：這個設計需要什麼系統和知識庫來支撐？</p>
+    <h4>原則四：治理框架是前置加同步，不是最後補上的護欄</h4><p>在導入任何AI之前就定清楚底線，每個板塊設計時都有治理檢查點。</p>
+  </div>
+  <h2>現有工具應該思考的問題</h2>
+  <div class="hl"><p><strong>問題一：</strong>現有的溝通協作工具，能不能支撐知識庫建立和變革管理溝通？</p></div>
+  <div class="hl"><p><strong>問題二：</strong>現有的HR系統，能不能支撐人員盤點、績效框架調整、培訓路徑設計？</p></div>
+  <div class="hl"><p><strong>問題三：</strong>現有的ERP或生產管理系統，數據品質和可用性是否已評估過？系統之間有沒有打通？</p></div>
+  <div class="notice"><strong>組織設計的特殊說明：</strong>頁籤08的組織設計板塊有兩個執行前提——試點規模化完成（有真實數據）、老闆親自參與討論。這不是框架的缺口，而是這個板塊的特殊執行條件。在前提具備之前，先把框架的其他板塊做紮實。</div>
+</div>
+</div>
+
+<!-- ══════════ TAB 2 ══════════ -->
+<div class="tp" id="t2">
+<div class="pd">
+  <!-- 統計數字：珊瑚紅，核心衝擊數據 -->
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+    <div class="db c1" style="text-align:center"><div style="font-size:28px;font-weight:700;font-family:'IBM Plex Mono',monospace;margin-bottom:4px">88%</div><div class="ds">企業在至少一個功能中使用AI<br><span style="opacity:.7;font-size:9px">去年78%｜McKinsey 2025</span></div></div>
+    <div class="db c1" style="text-align:center"><div style="font-size:28px;font-weight:700;font-family:'IBM Plex Mono',monospace;margin-bottom:4px">5%</div><div class="ds">組織真正獲得超過5% EBIT效益<br><span style="opacity:.7;font-size:9px">其餘都還在試點｜BCG 2026</span></div></div>
+    <div class="db c1" style="text-align:center"><div style="font-size:28px;font-weight:700;font-family:'IBM Plex Mono',monospace;margin-bottom:4px">70%</div><div class="ds">AI轉型價值來自人和組織改變<br><span style="opacity:.7;font-size:9px">10%算法・20%技術｜BCG 2026</span></div></div>
+    <!-- 警示數據：琥珀色 -->
+    <div class="db c4" style="text-align:center"><div style="font-size:28px;font-weight:700;font-family:'IBM Plex Mono',monospace;margin-bottom:4px">56%</div><div class="ds">CEO說AI沒帶來成本降低或收入提升<br><span style="font-size:9px">PwC 2026 CEO Survey</span></div></div>
+    <div class="db c4" style="text-align:center"><div style="font-size:28px;font-weight:700;font-family:'IBM Plex Mono',monospace;margin-bottom:4px">12%</div><div class="ds">CEO同時達到降本和增收<br><span style="font-size:9px">PwC稱為「先鋒企業」</span></div></div>
+    <div class="db c4" style="text-align:center"><div style="font-size:28px;font-weight:700;font-family:'IBM Plex Mono',monospace;margin-bottom:4px">+4pp</div><div class="ds">有廣泛AI應用的公司利潤率優勢<br><span style="font-size:9px">PwC 2026</span></div></div>
+  </div>
+  <!-- Stanford + IBM 洞見卡片 -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+    <div class="db c4" style="padding:12px 14px">
+      <div style="font-size:9px;font-weight:700;color:var(--amber);margin-bottom:4px">Stanford 2026 AI Index</div>
+      <div style="font-size:11px;color:#412402;line-height:1.5">企業預計裁員最高的領域依序是服務運營、供應鏈、軟體工程。衝擊目前集中在招募管道和初級崗位，AI Agent在業務部門的實際部署仍在個位數——現在看到的只是開始，Agent大規模部署後才是真正的衝擊。</div>
+    </div>
+    <div class="db c2" style="padding:12px 14px">
+      <div style="font-size:9px;font-weight:700;color:var(--coral);margin-bottom:4px">IBM CEO研究</div>
+      <div style="font-size:11px;color:#712B13;line-height:1.5">只有25%的AI計畫達到預期ROI，只有16%在企業範圍內成功規模化。失敗的原因不是工具不好，是地基沒有做好、工作流沒有重新設計、試點沒有驗證就規模化。這個數字說明為什麼框架的每一個步驟都不能跳過。</div>
+    </div>
+  </div>
+  <!-- 五個失敗模式：琥珀色，風險警示 -->
+  <!-- Stanford + IBM 洞見卡片 -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+    <div class="db c4" style="padding:12px 14px">
+      <div style="font-size:9px;font-weight:700;color:var(--amber);margin-bottom:4px">Stanford 2026 AI Index</div>
+      <div style="font-size:11px;color:#412402;line-height:1.5">企業預計裁員最高的領域依序是服務運營、供應鏈、軟體工程。衝擊目前集中在招募管道和初級崗位，AI Agent在業務部門的實際部署仍在個位數——現在看到的只是開始，Agent大規模部署後才是真正的衝擊。</div>
+    </div>
+    <div class="db c2" style="padding:12px 14px">
+      <div style="font-size:9px;font-weight:700;color:var(--coral);margin-bottom:4px">IBM CEO研究</div>
+      <div style="font-size:11px;color:#712B13;line-height:1.5">只有25%的AI計畫達到預期ROI，只有16%在企業範圍內成功規模化。失敗的原因不是工具不好，是地基沒有做好、工作流沒有重新設計、試點沒有驗證就規模化。這個數字說明為什麼框架的每一個步驟都不能跳過。</div>
+    </div>
+  </div>
+  <div class="db c0" style="margin-bottom:8px"><div class="dt">五個真實的失敗模式（BCG / Deloitte / McKinsey 交叉確認）</div></div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">
+    <div class="db c4" style="padding:10px 12px"><div style="font-size:10px;font-weight:700;color:var(--amber);margin-bottom:4px">模式一</div><div style="font-size:11px;color:#412402;line-height:1.4">為了AI而AI沒有業務目標</div></div>
+    <div class="db c4" style="padding:10px 12px"><div style="font-size:10px;font-weight:700;color:var(--amber);margin-bottom:4px">模式二</div><div style="font-size:11px;color:#412402;line-height:1.4">跳過數據整理直接導入AI</div></div>
+    <div class="db c4" style="padding:10px 12px"><div style="font-size:10px;font-weight:700;color:var(--amber);margin-bottom:4px">模式三</div><div style="font-size:11px;color:#412402;line-height:1.4">忽略組織變革只導入工具</div></div>
+    <div class="db c4" style="padding:10px 12px"><div style="font-size:10px;font-weight:700;color:var(--amber);margin-bottom:4px">模式四</div><div style="font-size:11px;color:#412402;line-height:1.4">試點成功就全面推廣規模一放大就崩</div></div>
+    <div class="db c4" style="padding:10px 12px"><div style="font-size:10px;font-weight:700;color:var(--amber);margin-bottom:4px">模式五</div><div style="font-size:11px;color:#412402;line-height:1.4">各部門各自導入沒有統一治理</div></div>
+  </div>
+</div>
+<div class="pt">
+  <div style="margin-bottom:24px"><div class="ptitle">為什麼現在要動</div><div class="pdesc">AI正在重新定義競爭的起跑點。這不是「要不要用AI」的問題，而是「你還有多少時間決定怎麼用」的問題。</div></div>
+  <h2>全球數據：這件事已經在發生</h2>
+  <div class="card"><div class="ti">McKinsey</div><strong>State of AI in 2025</strong>・2025年11月・1993位・105國<p style="margin-top:8px">88%的企業在至少一個業務功能中使用AI，去年是78%。但只有約三分之一在全企業規模化，多數仍卡在試點模式。51%的組織在過去12個月至少發生過一次AI負面事件。<strong>AI是「20%算法，80%組織重組」</strong>——成功的關鍵不是技術，而是組織能不能跟著改變。</p></div>
+  <div class="card"><div class="ti">PwC</div><strong>29th Global CEO Survey</strong>・2026年1月・4454位CEO・95國<p style="margin-top:8px">56%的CEO說AI在過去12個月沒有帶來成本降低或收入提升。只有12%的CEO同時達到降本和增收。先鋒企業的共同特點是在規模化之前先建立AI基礎——技術環境、清晰的AI路線圖、負責任AI框架、能支持AI採用的組織文化。有廣泛AI應用的公司利潤率高出近4個百分點。</p></div>
+  <div class="card"><div class="ti">BCG</div><strong>AI Transformation is a Workforce Transformation</strong>・2026年2月<p style="margin-top:8px">只有5%的組織從AI中獲得實質財務效益。這些組織的共同特點是：AI轉型的價值<strong>10%來自算法，20%來自技術，70%來自人和組織的改變</strong>。獲得最大AI價值的公司，也有最雄心勃勃的人才培訓計畫。</p></div>
+  <div class="card"><div class="ti">WEF</div><strong>Future of Jobs Report 2025</strong>・2025年1月・1000+雇主・55國<p style="margin-top:8px">2030年前92百萬職位被取代，170百萬新職位誕生，淨增78百萬。41%的雇主計劃在AI可自動化的領域縮減人力。<strong>到2028年，近一半的領導者預期傳統職能人力過剩比例會超過30%</strong>。全球入門級職位從2024年1月起下降29%。</p></div>
+  <div class="card"><div class="ti">Deloitte</div><strong>State of AI in the Enterprise 2026</strong>・2026年1月・3235位・24國<p style="margin-top:8px">員工AI工具存取在一年內提升50%，但<strong>只有25%的組織將40%以上的AI實驗推進到生產環境</strong>。66%的組織報告生產力提升，只有34%的企業真正在重新設計業務模式。人才準備度只有20%高度就緒。</p></div>
+  <h2>製造業同行在做什麼</h2>
+  <div class="notice"><strong>WEF燈塔工廠：</strong>截至2026年1月全球223個，30+國家40+產業。入選需同時滿足三個條件：AI真正部署在實際生產環境、產生可獨立驗證的具體成效數字、由獨立專家委員會審核。整體成效：生產力提升2-3倍、服務水準提升50%、瑕疵率降低99%、能源消耗降低30%。</div>
+  <div class="card"><h4>中國本土代表</h4>
+    <p><strong>海爾</strong>（12個燈塔工廠）：設計週期縮短49%、訂單交付縮短19%、海外市場故障率降低28%。</p>
+    <p><strong>中國整體：</strong>AI工業滲透率從2024年9.6%升至2025年47.5%，30,000+智慧工廠，工信部燈塔計畫AI滲透超70%。</p>
+  </div>
+  <div class="card"><h4>台灣代表</h4>
+    <p><strong>鴻海</strong>（Fortune 500第32名，燈塔工廠認定）：針對次世代伺服器導入完整AI應用，從訂單預測到品質管控全流程。</p>
+    <p><strong>台積電：</strong>把AI深度嵌入製程推進和良率控制。2024年產生超過1600萬片12吋等效晶圓的製程數據作為AI訓練基礎，形成競爭對手難以複製的良性循環。</p>
+    <p><strong>台灣整體現況（KPMG 2025）：</strong>在AI硬體製造上領先全球，但應用層面面臨「知用落差」。多數工廠仍需花費80%的時間在資料蒐集與建檔上，有些重要數據仍以手寫記錄。</p>
+  </div>
+  <h2>壓力來自你的商業關係，不只是趨勢</h2>
+  <div class="card"><h4>你的客戶正在變</h4><p>你的客戶正在導入AI，他們的效率提升之後，對你提供的產品和服務的成本、品質、交期要求只會更嚴。這不是未來的趨勢，而是現在正在發生的商業現實。</p></div>
+  <div class="card"><h4>競爭對手正在移動</h4><p>同類型的供應商或競爭者，有些已經開始用AI提升生產品質和產品能力。如果他們先建立起這個能力，你在下一輪採購或業務競爭中的議價空間會縮小。</p></div>
+  <div class="card"><h4>不動的代價是具體的</h4><p>你的客戶採用AI之後，對你的成本壓力會增加多少？你的競爭對手如果先完成能力建立，他們的服務能力會超過你多少？這些問題需要用競爭情報框架去找答案（見頁籤11）。</p></div>
+  <h2>窗口期還有多長</h2>
+  <div class="card"><h4>現在（2025-2026）</h4><p>工具普及，但多數企業還在試驗。只有12%真正成功。先動的人在建立數據資產和組織能力。差距開始形成，但還看不出來。</p></div>
+  <div class="card"><h4>短期（2026-2028）</h4><p>先行者開始驗證成果，競爭壓力變得明顯。到2028年，近一半的領導者預期傳統職能人力過剩比例會超過30%。企業間的成本結構差距開始影響市場競爭。</p></div>
+  <div class="card"><h4>中期（2028-2030）</h4><p>WEF預測92百萬個職位被取代，170百萬個新職位誕生。沒有提前佈局的公司，會在結構性人才荒和成本劣勢的雙重夾擊下掙扎。</p></div>
+</div>
+</div>
+
+<!-- ══════════ TAB 3 ══════════ -->
+<div class="tp" id="t3">
+<div class="pd">
+  <!-- 四個核心原則 -->
+  <div class="db c0" style="margin-bottom:10px">
+    <div class="dt" style="font-size:15px">框架四個核心原則（骨架，不能動）</div>
+    <div class="ds">中間流程可以根據實際情況調整，四個原則不能破壞</div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px">
+    <div class="db c1"><div class="dtag" style="background:rgba(255,255,255,.2);color:#fff">原則一</div><div class="dt" style="font-size:12px">從價值創造路徑出發</div><div class="ds" style="font-size:10px">不是從現有組織出發。用現有組織來定義AI場景，方向從起點就失真。</div></div>
+    <div class="db c1"><div class="dtag" style="background:rgba(255,255,255,.2);color:#fff">原則二</div><div class="dt" style="font-size:12px">試點驗證再規模化</div><div class="ds" style="font-size:10px">過程驗證＋結果驗證＋可複製確認，三個缺一個都不算成功。</div></div>
+    <div class="db c1"><div class="dtag" style="background:rgba(255,255,255,.2);color:#fff">原則三</div><div class="dt" style="font-size:12px">職能設計在前</div><div class="ds" style="font-size:10px">組織設計在後。必須先知道每個職能在AI時代的樣子，才能設計組織結構。</div></div>
+    <div class="db c1"><div class="dtag" style="background:rgba(255,255,255,.2);color:#fff">原則四</div><div class="dt" style="font-size:12px">組織設計在前</div><div class="ds" style="font-size:10px">人才策略在後。組織確定了，才設計人才需求和培養路徑。</div></div>
+  </div>
+  <!-- 版本A/B並列 -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+    <div>
+      <div class="db c3" style="margin-bottom:6px"><div class="dtag" style="background:#B5D4F4;color:#042C53">版本A：完整版（理論框架）</div><div class="dt" style="font-size:11px">資源充足・有充分前期規劃時間</div></div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <div class="db c3" style="padding:7px 12px"><div style="font-size:10px;color:#042C53">地基</div></div>
+        <div style="font-size:9px;color:var(--blue);text-align:center">↓ 同時啟動</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px">
+          <div class="db c3" style="padding:7px 8px"><div style="font-size:9px;color:#042C53;text-align:center">數據基礎評估</div></div>
+          <div class="db c3" style="padding:7px 8px"><div style="font-size:9px;color:#042C53;text-align:center">治理底線設定</div></div>
+          <div class="db c3" style="padding:7px 8px"><div style="font-size:9px;color:#042C53;text-align:center">職能影響評估</div></div>
+        </div>
+        <div style="font-size:9px;color:var(--blue);text-align:center">↓</div>
+        <div class="db c3" style="padding:7px 12px"><div style="font-size:10px;color:#042C53">場景選擇</div></div>
+        <div style="font-size:9px;color:var(--blue);text-align:center">↓</div>
+        <div class="db c3" style="padding:7px 12px"><div style="font-size:10px;color:#042C53">工作流設計</div></div>
+        <div style="font-size:9px;color:var(--blue);text-align:center">↓</div>
+        <div class="db c3" style="padding:7px 12px"><div style="font-size:10px;color:#042C53">試點 / 規模化</div></div>
+        <div style="font-size:9px;color:var(--blue);text-align:center">↓</div>
+        <div class="db c3" style="padding:7px 12px"><div style="font-size:10px;color:#042C53">組織設計</div></div>
+        <div style="font-size:9px;color:var(--blue);text-align:center">↓</div>
+        <div class="db c3" style="padding:7px 12px"><div style="font-size:10px;color:#042C53">人才策略</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="db c5" style="margin-bottom:6px"><div class="dtag" style="background:rgba(255,255,255,.2);color:#fff">版本B：落地版（你們公司適合）</div><div class="dt" style="font-size:11px">資源受限・需要用試點結果說服老闆</div></div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <div class="db c5" style="padding:7px 12px"><div style="font-size:10px;color:#fff">地基</div></div>
+        <div style="font-size:9px;color:var(--teal);text-align:center">↓</div>
+        <div class="db c6" style="padding:7px 12px"><div style="font-size:10px;color:#085041">職能輕量評估（兩週）</div></div>
+        <div style="font-size:9px;color:var(--teal);text-align:center">↓</div>
+        <div class="db c5" style="padding:7px 12px"><div style="font-size:10px;color:#fff">場景選擇</div></div>
+        <div style="font-size:9px;color:var(--teal);text-align:center">↓</div>
+        <div class="db c5" style="padding:7px 12px"><div style="font-size:10px;color:#fff">工作流設計</div></div>
+        <div style="font-size:9px;color:var(--teal);text-align:center">↓</div>
+        <div class="db c5" style="padding:7px 12px"><div style="font-size:10px;color:#fff">試點 / 規模化</div></div>
+        <div style="font-size:9px;color:var(--teal);text-align:center">↓</div>
+        <div class="db c6" style="padding:7px 12px"><div style="font-size:10px;color:#085041">職能完整評估＋終態假設</div></div>
+        <div style="font-size:9px;color:var(--teal);text-align:center">↓</div>
+        <div class="db c5" style="padding:7px 12px"><div style="font-size:10px;color:#fff">組織設計</div></div>
+        <div style="font-size:9px;color:var(--teal);text-align:center">↓</div>
+        <div class="db c5" style="padding:7px 12px"><div style="font-size:10px;color:#fff">人才策略</div></div>
+      </div>
+    </div>
+  </div>
+  <!-- 貫穿結構 -->
+  <div class="tbar" style="background:var(--teal-l);border:1.5px solid var(--teal)">
+    <div class="tbartitle" style="color:#085041">兩個版本都貫穿全程</div>
+    <div class="tbd" style="color:var(--teal)"><div class="tbdot" style="background:var(--teal)"></div>AI治理框架（①底線→②場景責任→③持續審查）</div>
+    <div class="tbd" style="color:var(--purple);margin-left:12px"><div class="tbdot" style="background:var(--purple)"></div>AI轉型負責人統籌角色</div>
+    <div class="tbd" style="color:var(--blue);margin-left:12px"><div class="tbdot" style="background:var(--blue)"></div>系統串接・知識庫</div>
+  </div>
+</div>
+<div class="pt">
+  <div style="margin-bottom:24px"><div class="ptitle">全局框架流程圖</div><div class="pdesc">整個框架的地圖。在進入任何板塊的細節之前，先理解這張地圖，知道每個板塊在哪裡、為什麼在那裡、和其他板塊怎麼連動。</div></div>
+  <h2>主幹因果鏈的邏輯</h2>
+  <p>主幹是必須按順序走的板塊。每個板塊都有前提，沒有前提就無法設計。地基完成之後，三個前置條件並行展開，三者都完成之後才進入場景選擇。試點啟動前，決策機制和管控機制必須同時完成。</p>
+  <h2>貫穿全程的三個平行結構</h2>
+  <div class="cdk">
+    <h4>AI治理框架（三個時間點）</h4>
+    <p><strong>①前置條件階段：</strong>設定底線原則——什麼不能做、誰有最終決策權、出了問題大方向。</p>
+    <p><strong>②場景選定後、試點啟動前：</strong>為這個場景指定三道防線的責任歸屬，確認數據使用符合資訊安全要求。</p>
+    <p><strong>③持續運作中：</strong>定期審查權限設計是否有效、問題知識庫是否在更新。</p>
+    <h4>AI轉型負責人統籌角色（四個責任）</h4>
+    <p>推動老闆定義並確認價值創造路徑・統籌各板塊的推進節奏・維護AI治理框架・監控成效評估結果並判斷何時啟動反推。</p>
+    <p>為什麼統籌角色不能只有IT：AI轉型不只是技術部署，而是組織重組。如果統籌角色只有IT，框架容易變成IT專案，忽略組織重組、業務部門參與感不足、HR被排在末端。</p>
+    <h4>系統串接與知識庫</h4>
+    <p>每個板塊設計時都要同步問：這個設計需要什麼系統來支撐。溝通協作工具負責知識庫建立和變革管理溝通、HR系統負責人員盤點和培訓路徑設計、ERP或生產管理系統負責生產數據基礎和財務ROI驗證。</p>
+  </div>
+  <h2>反推路徑</h2>
+  <p>框架不是單向的。成效評估的結果，會反推回來校準前面的板塊。反推的觸發條件有四個：成效評估發現預期外的新價值、某個場景持續不達標且問題在場景本身、組織現實和地基假設出現重大差距、外部環境發生重大變化。判斷責任在AI轉型負責人。每季度判斷一次，每年做一次完整反推。</p>
+  <h2>企業類型定位</h2>
+  <table>
+    <tr><th>類型</th><th>代表企業</th><th>場景策略</th><th>節奏</th></tr>
+    <tr><td><strong>護城河鞏固型</strong></td><td>台積電、英偉達</td><td>同時推進多個場景</td><td>持續加速，直接規模化</td></tr>
+    <tr><td><strong>效率競爭型</strong></td><td>華碩、鴻海</td><td>ROI優先選場景</td><td>試點驗證後再擴張</td></tr>
+    <tr><td><strong>資源受限型</strong></td><td>一般中小型製造業</td><td>一次只選一到兩個</td><td>第一個規模化後才啟動第二個</td></tr>
+    <tr><td><strong>環境限制型</strong></td><td>偏遠地區傳統製造</td><td>先做數位化補課</td><td>比其他類型更慢</td></tr>
+  </table>
+</div>
+</div>
+
+<!-- ══════════ TAB 4 ══════════ -->
+<div class="tp" id="t4">
+<div class="pd">
+  <!-- 起點：黑底 -->
+  <div class="db c0" style="margin-bottom:8px"><div class="dt">上游輸入：外部壓力已確認</div><div class="ds">全球AI競爭格局・客戶正在變・競爭對手正在移動</div></div>
+  <div class="da ac"><div class="dal" style="height:16px"></div><div class="dah"></div></div>
+  <!-- 地基：珊瑚紅，必走核心步驟 -->
+  <div class="db c1"><div class="dtag" style="background:rgba(255,255,255,.2);color:#fff">前提：老闆認真思考過｜所有板塊的起點</div><div class="dt">地基：定義價值創造路徑</div><div class="ds">靠什麼贏？關鍵環節？三年後想靠什麼贏？外部視角：直接客戶AI動向・競爭對手動向<br>輸出：關鍵環節清單・現有支撐方式・脆弱點（老闆確認後才算完成）</div></div>
+  <div class="dfl">↓ 地基完成後，三件事同時啟動，彼此不依賴 ↓</div>
+  <div class="dfb"></div>
+  <div class="dr" style="margin-top:0"><div style="flex:1;display:flex;justify-content:center"><div class="dv"></div></div><div style="flex:1;display:flex;justify-content:center"><div class="dv"></div></div><div style="flex:1;display:flex;justify-content:center"><div class="dv"></div></div></div>
+  <!-- 三個並行前置：藍色虛線，設計工具/判斷框架 -->
+  <div class="dr" style="align-items:stretch">
+    <div class="db c3" style="display:flex;flex-direction:column;gap:7px">
+      <div><div class="dtag" style="background:#B5D4F4;color:#042C53">前置條件 A</div><div class="dt">數據基礎評估</div><div class="ds">針對地基推導出的優先方向做可行性判斷</div></div>
+      <div style="border-top:1px solid rgba(26,92,138,.2);padding-top:7px">
+        <div style="font-size:10px;font-weight:700;color:var(--blue);margin-bottom:3px">四個評估維度</div>
+        <div style="font-size:10px;color:var(--blue);line-height:1.6"><b>存在性</b>：系統裡有沒有<br><b>完整性</b>：填寫率≥80%・連續≥6月<br><b>正確性</b>：抽查20筆・≥90%相符<br><b>可分析性</b>：結構化・可匯出</div>
+      </div>
+      <div style="border-top:1px solid rgba(26,92,138,.2);padding-top:7px">
+        <div style="font-size:10px;font-weight:700;color:var(--blue);margin-bottom:3px">輸出：五個結論層次</div>
+        <div style="font-size:10px;color:var(--blue);line-height:1.6">✓ 可直接用<br>▲ 需格式清理（1-2月）<br>▲ 需修正品質（3-6月）<br>◎ 需補足歷史數據<br>✕ 根本不存在</div>
+      </div>
+    </div>
+    <div class="db c3" style="display:flex;flex-direction:column;gap:7px">
+      <div><div class="dtag" style="background:#B5D4F4;color:#042C53">前置條件 B</div><div class="dt">AI治理底線設定</div><div class="ds">啟動任何AI場景前先定清楚底線原則</div></div>
+      <div style="border-top:1px solid rgba(26,92,138,.2);padding-top:7px">
+        <div style="font-size:10px;font-weight:700;color:var(--blue);margin-bottom:3px">三件事</div>
+        <div style="font-size:10px;color:var(--blue);line-height:1.6"><b>什麼不能做</b>：硬邊界清單<br><b>誰有最終決策權</b>：出問題誰負責<br><b>出問題方向</b>：先停還是先查</div>
+      </div>
+      <div style="border-top:1px solid rgba(26,92,138,.2);padding-top:7px">
+        <div style="font-size:10px;font-weight:700;color:var(--blue);margin-bottom:3px">三個時間點</div>
+        <div style="font-size:10px;color:var(--blue);line-height:1.6"><b>①</b> 前置階段：設底線原則<br><b>②</b> 場景選定後：指定責任<br><b>③</b> 持續運作：定期審查</div>
+      </div>
+      <div style="border-top:1px solid rgba(26,92,138,.2);padding-top:7px"><div style="font-size:10px;font-weight:700;color:var(--blue)">輸出：底線原則文件</div></div>
+    </div>
+    <div class="db c3" style="display:flex;flex-direction:column;gap:7px">
+      <div><div class="dtag" style="background:#B5D4F4;color:#042C53">前置條件 C（同步）</div><div class="dt">職能影響評估</div><div class="ds">AI介入後每個職能的現實會怎麼改變</div></div>
+      <div style="border-top:1px solid rgba(26,92,138,.2);padding-top:7px">
+        <div style="font-size:10px;font-weight:700;color:var(--blue);margin-bottom:3px">六個評估維度</div>
+        <div style="font-size:10px;color:var(--blue);line-height:1.6">現狀・短期影響・中期影響<br>效益・影響範圍・人力過剩風險</div>
+      </div>
+      <div style="border-top:1px solid rgba(26,92,138,.2);padding-top:7px">
+        <div style="font-size:10px;font-weight:700;color:var(--blue);margin-bottom:3px">三方評估</div>
+        <div style="font-size:10px;color:var(--blue);line-height:1.6">職能負責人<br>AI轉型負責人<br>業務部門代表</div>
+      </div>
+      <div style="border-top:1px solid rgba(26,92,138,.2);padding-top:7px"><div style="font-size:10px;font-weight:700;color:var(--blue)">輸出：優先推進清單・人力轉型清單</div></div>
+    </div>
+  </div>
+  <div class="dr" style="margin-top:0"><div style="flex:1;display:flex;justify-content:center"><div class="dv"></div></div><div style="flex:1;display:flex;justify-content:center"><div class="dv"></div></div><div style="flex:1;display:flex;justify-content:center"><div class="dv"></div></div></div>
+  <div class="dfb"></div><div class="dfl">三者都完成後，匯入場景選擇</div>
+  <div class="da ac"><div class="dal" style="height:14px"></div><div class="dah"></div></div>
+  <!-- 下游：珊瑚紅淺，主幹輸出 -->
+  <div class="db c2"><div class="dt">下游：場景選擇與投資決策</div><div class="ds">前提輸入：數據準備度結論（A）＋優先推進清單（C）＋底線原則（B）<br>三個篩選條件：痛點夠大・數據夠用・成果可驗證</div></div>
+  <div class="nbox">如果所有候選方向的數據都在「根本不存在」或「需修正品質」層次，場景選擇的第一步不是選AI場景，而是先做數位化補課。地基的輸出需要老闆確認——沒有老闆確認的地基，不算完成。</div>
+</div>
+<div class="pt">
+  <div style="margin-bottom:24px"><div class="ptitle">地基與前置條件</div><div class="pdesc">框架能不能跑起來，取決於兩件事：老闆有沒有清楚定義公司的價值創造路徑；數據基礎和治理底線有沒有在啟動任何AI場景之前就建立好。</div></div>
+  <h2>一、地基：定義價值創造路徑</h2>
+  <div class="cacc"><p><strong>為什麼地基必須在所有板塊之前：</strong>工業化時代習慣用組織或崗位來做盤點。但AI的大規模介入，會從根本上改變既有組織與崗位的存在邏輯。如果還用現有的組織結構和崗位職責來定義競爭力，盤點的方向可能從起點就已經失真。地基討論需要跳出現有組織框架，從「價值創造路徑」出發——問的是公司靠什麼在市場上勝出，而不是現在的組織是怎麼分工的。</p></div>
+  <h3>老闆需要回答的四個內部問題</h3>
+  <div class="card"><h4>問題一：我們現在靠什麼贏？</h4><p>不是泛泛地說「我們品質好」，而是要說清楚：在客戶的採購決策裡，我們勝出的關鍵是什麼？是交期、成本、技術能力、客戶關係、還是某個特定的製程能力？</p></div>
+  <div class="card"><h4>問題二：這個優勢的關鍵環節或關鍵技術是什麼？</h4><p>支撐這個優勢的，是哪幾個核心環節？靠的是人的經驗、設備的能力、還是流程的設計？</p></div>
+  <div class="card"><h4>問題三：這些關鍵環節的脆弱點在哪裡？</h4><p>如果競爭對手用AI強化了同樣的環節，我們的優勢還在嗎？現在最容易被超越的地方是哪裡？</p></div>
+  <div class="card"><h4>問題四：三年後想靠什麼贏？</h4><p>不是三年後的組織圖長什麼樣，而是三年後公司在市場上的競爭邏輯是什麼？AI在這個競爭邏輯裡扮演什麼角色？</p></div>
+  <h3>外部競爭視角（同步回答）</h3>
+  <div class="card"><h4>你的直接/重要客戶在AI上做了什麼？</h4><p>你的直接/重要客戶正在導入哪些AI能力？他們的效率提升之後，對你提供的產品和服務的成本、品質、交期要求會怎麼變？</p></div>
+  <div class="card"><h4>最擔心的競爭對手在做什麼？</h4><p>不需要全面分析所有競爭對手，只需要找到一到兩個具體的點：他們有沒有在某個你也在做的環節上用了AI？他們的能力和你相比有沒有在拉開差距？</p></div>
+  <h2>二、前置條件A：數據基礎初步評估</h2>
+  <p>這個評估不是針對具體場景的深度評估，而是針對從地基推導出來的優先方向，做初步的數據可行性判斷——讓場景選擇有現實依據。</p>
+  <table>
+    <tr><th>維度</th><th>判斷標準</th><th>門檻</th></tr>
+    <tr><td><strong>存在性</strong></td><td>這個方向需要的關鍵數據，在系統裡有沒有被記錄？</td><td>有或沒有。沒有就直接結論「現在不能用」</td></tr>
+    <tr><td><strong>完整性</strong></td><td>填寫率是否達標？歷史數據夠長嗎？</td><td>填寫率≥80%，歷史數據≥連續六個月</td></tr>
+    <tr><td><strong>正確性</strong></td><td>抽查20筆數據，系統記錄和現實對照，是否相符？</td><td>≥90%和現實相符才算正確</td></tr>
+    <tr><td><strong>可分析性</strong></td><td>結構化還是非結構化？能匯出嗎？不同系統格式一致嗎？</td><td>結構化、可匯出、格式一致</td></tr>
+  </table>
+  <h2>三、前置條件B：AI治理底線設定</h2>
+  <p>治理框架不是最後才加的護欄，而是需要在任何AI場景設計之前就定清楚的基礎。在這個階段，<strong>只設定底線原則，不設計場景層面的細節</strong>。場景層面的責任歸屬，在場景選定後才指定。</p>
+  <div class="card"><h4>第一件：什麼不能做</h4><p>哪些決策AI絕對不能單獨做、哪些數據AI絕對不能存取、哪些場景在現階段絕對不啟動。這個邊界的設定依賴地基的輸出——知道公司的核心價值之後，才能設定什麼是不能碰的。</p></div>
+  <div class="card"><h4>第二件：誰有最終決策權</h4><p>在AI做出建議或決定之後，如果出了問題，最終誰負責。這個問題在啟動任何場景之前必須有答案，否則出了問題沒有人願意承擔。</p></div>
+  <div class="card"><h4>第三件：出了問題大方向怎麼處理</h4><p>是先停場景還是先查原因？是先內部處理還是先通知客戶？是追究責任還是先記錄學習？這些方向性的共識，讓組織在面對問題時不會陷入混亂。</p></div>
+</div>
+</div>
+
+<!-- T5 -->
+<div class="tp" id="t5">
+<div class="pd">
+  <div class="tbar" style="background:var(--blue-l);border:1.5px solid var(--blue);margin-bottom:12px"><div class="tbartitle" style="color:#042C53">評估邏輯</div><div style="font-size:11px;color:var(--blue)">前提：地基完成。與前置條件A/B並行進行。輸出：優先推進清單（場景選擇）＋人力轉型清單（人才策略）。</div></div>
+  <!-- 戰略動機標籤：珊瑚紅/琥珀/珊瑚深，決定緊迫程度 -->
+  <div class="db c0" style="margin-bottom:8px"><div class="dt">戰略動機標籤：決定優先順序</div></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+    <div class="db c2"><div class="dtag" style="background:var(--coral-l);color:var(--coral)">防禦型</div><div class="dt" style="font-size:12px">不做會失去現有的東西</div><div class="ds" style="font-size:10px">掉分快。已有足夠明確的趨勢，不動的話競爭差距會立即出現。</div></div>
+    <div class="db c4"><div class="dtag" style="background:var(--amber-l);color:var(--amber)">進攻型</div><div class="dt" style="font-size:12px">做了才能得到新的東西</div><div class="ds" style="font-size:10px">慢慢拉開差距。不做短期沒有直接影響，但等察覺時差距已難追回。</div></div>
+    <div class="db c1"><div class="dtag" style="background:rgba(255,255,255,.2);color:#fff">防禦+進攻</div><div class="dt" style="font-size:12px">不做掉分、做了加分</div><div class="ds" style="font-size:10px">優先順序最高。同時具備兩種特性的場景，應該最優先推動。</div></div>
+  </div>
+  <!-- 六個評估維度：藍色，設計工具/判斷框架 -->
+  <div class="db c0" style="margin-bottom:8px"><div class="dt">六個評估維度 × 三方評估（職能負責人＋AI轉型負責人＋業務部門代表）</div></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+    <div class="db c3"><div class="dtag" style="background:#B5D4F4;color:#042C53">維度一</div><div class="dt" style="font-size:12px">現狀</div><div class="ds" style="font-size:10px">這個職能在公司價值創造路徑裡扮演什麼角色？</div></div>
+    <div class="db c3"><div class="dtag" style="background:#B5D4F4;color:#042C53">維度二</div><div class="dt" style="font-size:12px">短期影響（0-12月）</div><div class="ds" style="font-size:10px">哪些工作會先被AI影響？被取代、被輔助、還是被重新定義？</div></div>
+    <div class="db c3"><div class="dtag" style="background:#B5D4F4;color:#042C53">維度三</div><div class="dt" style="font-size:12px">中期影響（1-3年）</div><div class="ds" style="font-size:10px">工作性質怎麼改變？哪些消失、哪些新增？</div></div>
+    <div class="db c3"><div class="dtag" style="background:#B5D4F4;color:#042C53">維度四</div><div class="dt" style="font-size:12px">效益</div><div class="ds" style="font-size:10px">AI介入帶來什麼效益？盡可能量化：降本／提效／新價值。</div></div>
+    <div class="db c3"><div class="dtag" style="background:#B5D4F4;color:#042C53">維度五</div><div class="dt" style="font-size:12px">影響範圍</div><div class="ds" style="font-size:10px">職能內／跨組／跨部門？影響越廣，邊界設定越謹慎。</div></div>
+    <div class="db c3"><div class="dtag" style="background:#B5D4F4;color:#042C53">維度六</div><div class="dt" style="font-size:12px">人力過剩風險</div><div class="ds" style="font-size:10px">有多少工作性質在AI介入後必須改變？評估的是必須改變的比例。</div></div>
+  </div>
+  <!-- HR案例矩陣：灰色表格，補充說明 -->
+  <div class="db c8" style="margin-bottom:8px;padding:12px 14px"><div style="font-size:11px;color:var(--ink2);line-height:1.6">Oracle Fusion 2026年發布的八個Agentic HR應用，揭示了各HR職能的實際轉型方向：薪酬考勤排班走向自主執行（防禦型）、HRBP和人才管理走向數據驅動決策（防禦+進攻）、職涯發展走向主動推進而非被動回應（進攻型）。這不是方向預測，是已上市產品定義的現實。</div></div>
+<div class="db c0" style="margin-bottom:8px"><div class="dt">HR職能案例矩陣（含戰略動機標籤）</div></div>
+  <div style="overflow-x:auto">
+    <table style="min-width:700px;font-size:11px">
+      <tr><th>職能</th><th>現狀</th><th>短期優化</th><th>中期演變</th><th>效益</th><th>動機標籤</th><th>人力過剩風險</th></tr>
+      <tr><td><strong>薪酬考勤</strong></td><td>人工計算薪資、考勤、勞健保，耗時且容易出錯</td><td>AI承接計算與核對，專員轉為例外處理</td><td>薪酬專員縮編或轉型</td><td>降本・錯誤率降低</td><td><span style="background:var(--coral-l);color:var(--coral);padding:1px 6px;border-radius:3px;font-size:9px;font-weight:700">防禦型</span></td><td style="color:var(--coral);font-weight:700">高</td></tr>
+      <tr><td><strong>招募</strong></td><td>AI已能幫候選人優化履歷，現有篩選標準失效</td><td>重新設計篩選標準，從履歷移到能力驗證</td><td>AI輔助初篩，招募者專注高階判斷</td><td>提效・錯誤雇用減少</td><td><span style="background:var(--coral-l);color:var(--coral);padding:1px 6px;border-radius:3px;font-size:9px;font-weight:700">防禦型</span></td><td style="color:var(--amber);font-weight:700">中</td></tr>
+      <tr><td><strong>培訓</strong></td><td>培訓行政佔大量時間，課程設計時間不足</td><td>培訓行政工具承接，專員轉向課程設計</td><td>AI分析學習數據，推薦個人化學習路徑</td><td>提效・新價值</td><td><span style="background:var(--amber-l);color:var(--amber);padding:1px 6px;border-radius:3px;font-size:9px;font-weight:700">進攻型</span></td><td style="color:var(--teal);font-weight:700">低-中</td></tr>
+      <tr><td><strong>HRBP</strong></td><td>時間花在行政協調，業務洞察時間不足</td><td>行政交給AI，HRBP專注業務洞察和組織診斷</td><td>HRBP從「支援業務」升級為「Agent管理者」——負責引導AI agents配合當地業務需求，確保agents的輸出符合業務現實，並在需要人類判斷的決策點介入。不是被AI取代，而是從執行者升級成AI的管理者。（Josh Bersin HR2030・Oracle Fusion 2026同步確認）</td><td>新價值・HR從成本中心轉為價值中心</td><td><span style="background:var(--coral);color:#fff;padding:1px 6px;border-radius:3px;font-size:9px;font-weight:700">防禦+進攻</span></td><td style="color:var(--teal);font-weight:700">低</td></tr>
+      <tr><td><strong>績效</strong></td><td>人機協作後產出邊界模糊，現有績效制度失效</td><td>盤點現有績效制度失效點，研究新設計原則</td><td>推出新績效框架，評估判斷力和AI協作能力</td><td>新價值・留住有判斷力的人</td><td><span style="background:var(--coral);color:#fff;padding:1px 6px;border-radius:3px;font-size:9px;font-weight:700">防禦+進攻</span></td><td style="color:var(--teal);font-weight:700">低</td></tr>
+    </table>
+  </div>
+  <!-- 橋樑步驟：珊瑚紅深邊，重要警示 -->
+  <div class="da ac" style="margin-top:10px"><div class="dal" style="height:14px"></div><div class="dah"></div><div class="dlbl">評估完成後，必須先做這個橋樑步驟，才能進入組織設計</div></div>
+  <div class="db" style="background:#1e1e1c;color:var(--paper);border:2px solid var(--coral)">
+    <div class="dt" style="color:var(--coral)">橋樑步驟：定義職能終態假設（不能省略）</div>
+    <div class="ds" style="color:rgba(245,242,235,.82)">如果AI把這個職能裡所有可以自動化的東西都做了，剩下什麼？那個剩下的東西，才是這個職能未來存在的真正理由。需要三種人坐在一起才能定出來：懂這個職能的人・懂AI能力邊界的人・懂公司方向的人。沒有終態假設，組織設計只是在優化舊的結構，不是在設計未來需要的結構。</div>
+  </div>
+  <!-- 兩個輸出：珊瑚紅 / 綠色，輸出結果 -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+    <div class="db c2"><div class="dt" style="font-size:12px">輸出一：優先推進清單</div><div class="ds" style="font-size:10px">防禦+進攻 > 防禦型 > 進攻型。→ 進入場景選擇</div></div>
+    <div class="db c6"><div class="dt" style="font-size:12px">輸出二：人力轉型清單</div><div class="ds" style="font-size:10px">人力過剩風險高的職能現在就開始準備轉型路徑。→ 進入人才策略</div></div>
+  </div>
+</div>
+<div class="pt">
+<div style="margin-bottom:24px"><div class="ptitle">職能影響評估</div><div class="pdesc">在場景啟動之前，建立清楚的全局視角：AI介入之後，每個職能的現實會怎麼改變，哪些職能優先推進，哪些職位的人需要提前準備轉型路徑。</div></div>
+<h2>為什麼需要戰略動機標籤</h2>
+<p>六個評估維度告訴你「怎麼變」，戰略動機標籤告訴你「多緊迫」。沒有標籤，每個職能看起來都一樣重要，老闆無法做優先順序決策。<strong>防禦+進攻的職能是最高優先——不做掉分、做了加分，任何時候都應該先推。</strong></p>
+<h2>橋樑步驟：定義職能終態假設</h2>
+<p>這個步驟是職能影響評估和組織設計之間最關鍵的橋樑，不能省略。職能影響評估告訴你「現在哪裡會被影響」，終態假設告訴你「未來這個職能應該是什麼樣子」。少了終態假設，組織設計會變成在調整現有結構，而不是在設計未來需要的結構。</p>
+<div class="card"><h4>終態假設的定義方式</h4><p>問一個問題：如果AI把這個職能裡所有可以自動化的東西都做了，剩下什麼？把「剩下的東西」說清楚，就是這個職能的終態。終態假設是方向性假設，不是固定答案。建議每年回頭確認一次。</p></div>
+<h2>三方評估的必要性</h2>
+<div class="cacc"><p>職能主管最了解工作細節，但可能低估AI的影響範圍或高估自己的不可替代性。HR了解人員現況，但可能不熟悉職能的技術細節。AI轉型負責人了解AI的能力邊界，但可能不了解業務現實。三方一起評估，才能產生有公信力的結果。</p></div>
+<h2>HR職能矩陣說明</h2>
+<div class="card"><h4>HRBP和績效：防禦+進攻，優先順序最高</h4><p>HRBP：行政交給AI之後，角色重要性反而上升——從「提供人力資源服務」轉向「在AI轉型過程中支援組織變革和人員轉型」。績效框架需要根本重新設計——原有KPI邏輯在人機協作環境下無法回答「誰的貢獻」，新框架需要評估判斷力和AI協作能力。這兩個職能的改變影響最廣，但成果也最有戰略價值。</p></div>
+<div class="card"><h4>薪酬考勤：防禦型，人力過剩風險高</h4><p>高度規則化，大量重複操作。<strong>這個職能現在就必須啟動轉型路徑設計，不能等到人力真的過剩了才處理。</strong>從薪酬計算的人力轉移到：例外判斷、法規合規管理、員工溝通。</p></div>
+</div>
+</div>
+<!-- T6 -->
+<div class="tp" id="t6">
+<div class="pd">
+  <!-- 場景選擇三個條件：珊瑚紅，必走核心步驟 -->
+  <div class="db c0" style="margin-bottom:8px"><div class="dt">場景選擇：三個篩選條件（必須同時滿足）</div></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+    <div class="db c2"><div class="dtag" style="background:var(--coral-l);color:var(--coral)">條件一</div><div class="dt">痛點夠大</div><div class="ds">場景成功了，老闆和業務部門會明顯感受到差異嗎？</div></div>
+    <div class="db c2"><div class="dtag" style="background:var(--coral-l);color:var(--coral)">條件二</div><div class="dt">數據夠用</div><div class="ds">對照前置條件A的評估結論，這個場景需要的數據是「可以直接用」嗎？</div></div>
+    <div class="db c2"><div class="dtag" style="background:var(--coral-l);color:var(--coral)">條件三</div><div class="dt">成果可驗證</div><div class="ds">能不能在六個月內用具體數字來驗證？無法量化的場景不適合作為第一個試點。</div></div>
+  </div>
+  <!-- 三個設計維度：藍色，設計工具/判斷框架 -->
+  <div class="db c0" style="margin-bottom:8px"><div class="dt">工作流設計：三個設計維度（橫跨七個步驟的判斷框架）</div><div class="ds">不是把AI疊加到現有流程上，而是從這三個維度出發，重新設計人機分工</div></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+    <div class="db c3">
+      <div class="dtag" style="background:#B5D4F4;color:#042C53">維度一：場景性質</div>
+      <div class="dt" style="font-size:12px">AI主導／人主導／人機協作</div>
+      <div class="ds" style="font-size:10px;margin-top:6px"><b>AI主導：</b>規則明確・可重複・需要速度<br><b>人機協作：</b>AI產出初稿，人做最終判斷<br><b>人主導：</b>需要判斷・需要關係・需要承擔責任<br><br><b>關鍵問題：</b>這個步驟的判斷，有沒有辦法被規則化？能寫成SOP的，AI就能主導。</div>
+    </div>
+    <div class="db c3">
+      <div class="dtag" style="background:#B5D4F4;color:#042C53">維度二：風險等級</div>
+      <div class="dt" style="font-size:12px">出錯了影響是局部還是系統性</div>
+      <div class="ds" style="font-size:10px;margin-top:6px"><b>核心邏輯：</b>高風險場景即使AI可以做，也需要人來審核和負責。風險等級決定人介入的必要性，不只是效率。<br><br><b>判斷方式：</b>這個節點出錯了，影響是單一案例，還是會影響整個流程或多個部門？</div>
+    </div>
+    <div class="db c3">
+      <div class="dtag" style="background:#B5D4F4;color:#042C53">維度三：交接點設計</div>
+      <div class="dt" style="font-size:12px">人和AI之間怎麼交棒</div>
+      <div class="ds" style="font-size:10px;margin-top:6px"><b>需要定義三件事：</b><br>AI在什麼條件下升級給人？<br>人完成判斷後怎麼回傳給AI？<br>交接的資訊格式是什麼？<br><br><b>警示：</b>交接點設計不好，整條鏈路會在那個點崩潰。</div>
+    </div>
+  </div>
+  <!-- 七個步驟：珊瑚紅淺，主幹序列步驟 -->
+  <div class="db c0" style="margin-bottom:8px"><div class="dt">工作流設計：七個步驟（三方工作坊：職能主管＋AI轉型負責人＋HR負責人）</div></div>
+  <div style="display:flex;gap:5px;align-items:stretch">
+    <div class="db c2" style="flex:1;padding:10px 8px"><div style="font-size:9px;font-weight:700;color:var(--coral);margin-bottom:3px">步驟零</div><div style="font-size:10px;color:#712B13;line-height:1.4">場景篩選確認</div></div>
+    <div style="display:flex;align-items:center;color:#ccc;font-size:14px">›</div>
+    <div class="db c2" style="flex:1;padding:10px 8px"><div style="font-size:9px;font-weight:700;color:var(--coral);margin-bottom:3px">步驟一</div><div style="font-size:10px;color:#712B13;line-height:1.4">工作流梳理</div></div>
+    <div style="display:flex;align-items:center;color:#ccc;font-size:14px">›</div>
+    <div class="db c2" style="flex:1;padding:10px 8px"><div style="font-size:9px;font-weight:700;color:var(--coral);margin-bottom:3px">步驟二</div><div style="font-size:10px;color:#712B13;line-height:1.4">節點性質盤點</div></div>
+    <div style="display:flex;align-items:center;color:#ccc;font-size:14px">›</div>
+    <div class="db c2" style="flex:1;padding:10px 8px"><div style="font-size:9px;font-weight:700;color:var(--coral);margin-bottom:3px">步驟三</div><div style="font-size:10px;color:#712B13;line-height:1.4">AI衝擊評估</div></div>
+    <div style="display:flex;align-items:center;color:#ccc;font-size:14px">›</div>
+    <div class="db c2" style="flex:1;padding:10px 8px"><div style="font-size:9px;font-weight:700;color:var(--coral);margin-bottom:3px">步驟四</div><div style="font-size:10px;color:#712B13;line-height:1.4">分工重新設計</div></div>
+    <div style="display:flex;align-items:center;color:#ccc;font-size:14px">›</div>
+    <div class="db c2" style="flex:1;padding:10px 8px"><div style="font-size:9px;font-weight:700;color:var(--coral);margin-bottom:3px">步驟五</div><div style="font-size:10px;color:#712B13;line-height:1.4">交接點設計</div></div>
+    <div style="display:flex;align-items:center;color:#ccc;font-size:14px">›</div>
+    <div class="db c2" style="flex:1;padding:10px 8px"><div style="font-size:9px;font-weight:700;color:var(--coral);margin-bottom:3px">步驟六</div><div style="font-size:10px;color:#712B13;line-height:1.4">驗收標準設計</div></div>
+    <div style="display:flex;align-items:center;color:#ccc;font-size:14px">›</div>
+    <div class="db c2" style="flex:1;padding:10px 8px"><div style="font-size:9px;font-weight:700;color:var(--coral);margin-bottom:3px">步驟七</div><div style="font-size:10px;color:#712B13;line-height:1.4">迭代機制</div></div>
+  </div>
+</div>
+<div class="pt">
+<div style="margin-bottom:24px"><div class="ptitle">場景選擇與工作流設計</div><div class="pdesc">在所有可能的AI場景裡，現在應該先做哪一個？選定之後，這個場景的人機分工應該怎麼設計？</div></div>
+<h2>工作流設計的三個設計維度</h2>
+<p>七個步驟提供的是流程，三個設計維度提供的是判斷邏輯。每個步驟的決策，都需要用這三個維度來思考。</p>
+<div class="card"><h4>維度一：場景性質決定分工模式</h4><p>核心判斷是：這個步驟的工作，有沒有辦法被規則化？能被寫成SOP的，AI就能主導。寫不成SOP的，說明這個節點有隱性判斷，需要人主導或人機協作。要注意：很多人以為自己在做判斷，其實只是在執行有規則的流程。這個差別，決定了這個節點真正的分工模式。</p></div>
+<div class="card"><h4>維度二：風險等級決定人介入的必要性</h4><p>高風險場景即使AI可以做，也需要人來審核和負責。風險等級的判斷不是看AI能不能做，而是看出錯了影響多大——影響是局部的（單一案例可以修正），還是系統性的（整個流程或多個部門都會受影響）？風險越高，人介入的必要性越高，不管AI的能力如何。</p></div>
+<div class="card"><h4>維度三：交接點設計是最容易斷掉的地方</h4><p>需要定義三件事：AI在什麼條件下自動升級給人（觸發條件要具體）、人在什麼條件下把工作交回給AI繼續執行、交接的資訊格式是什麼（讓人能快速做判斷的格式）。交接點設計不好，整條鏈路會在那個點崩潰，之前所有設計都白費。</p></div>
+<h2>七個步驟說明</h2>
+<div class="card"><h4>步驟零：場景篩選確認</h4><p>在開始設計工作流之前，再確認一次這個場景符合三個篩選條件。現在停下來比設計完了再停損代價更低。</p></div>
+<div class="card"><h4>步驟一：工作流梳理</h4><p>把這個場景的現有工作流畫出來。不是組織圖，而是工作怎麼流動。很多公司的工作流一直沿用從未更新——這是最容易被跳過但最重要的一步。錯誤的工作流上了AI，只是錯得更快。</p></div>
+<div class="card"><h4>步驟二：節點性質盤點</h4><p>針對每個工作節點，判斷它的性質：規則明確嗎？可數據化嗎？是重複型還是判斷型？這個崗位對應的工作流節點，和這個人實際在做的事情，往往不一樣。「需要判斷」這個說法很容易被高估。</p></div>
+<div class="card"><h4>步驟三：AI衝擊評估</h4><p>這個節點在AI時代會不會被影響？有沒有明確規則加固定要求？如果有，風險最高。同時用維度二（風險等級）來判斷即使AI可以做，人是否仍然需要介入。</p></div>
+<div class="card"><h4>步驟四：分工重新設計</h4><p>根據維度一（場景性質）和維度二（風險等級），決定每個節點的分工模式。四種類型：AI直接執行、AI建議人審、人決策AI輔助、人決策AI提供資訊。</p></div>
+<div class="card"><h4>步驟五：交接點設計（最關鍵）</h4><p>用維度三的框架設計每個交接點：AI在什麼條件下升級給人、人完成判斷後怎麼回傳給AI、交接的資訊格式是什麼。</p></div>
+<div class="card"><h4>步驟六：驗收標準設計</h4><p>在試點啟動之前，就定清楚什麼叫做這個場景成功。不是「效率提升」，而是「這個流程的處理時間從X天降到Y天」。無法在事前定義具體標準的投資，通常是目標本身不清楚。</p></div>
+<div class="card"><h4>步驟七：迭代機制</h4><p>工作流上線之後不是終點。AI工具在進化、業務在變、組織在變，需要定期回頭檢視和調整。誰負責收集反饋、多久做一次設計回顧。</p></div>
+<div class="cacc"><p><strong>資源受限型原則：</strong>不選戰略意義最高的場景，選現在最可行的場景。一次只選一個，完成規模化後才啟動下一個。同時推進多個場景是資源受限型企業最常見的失敗模式。</p></div>
+</div>
+</div>
+
+<!-- T7 -->
+<div class="tp" id="t7">
+<div class="pd">
+<!-- 試點設計四要素：核心步驟，珊瑚紅 -->
+<div class="db c0" style="margin-bottom:8px"><div class="dt">試點設計：四要素</div><div class="ds">前提：工作流設計＋決策機制＋管控機制都完成，才能啟動試點</div></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px">
+<div class="db c1"><div class="dtag" style="background:rgba(255,255,255,.2);color:#fff">要素一</div><div class="dt" style="font-size:12px">範圍定義</div><div class="ds" style="font-size:10px">完整但邊界清楚的工作流單元。範圍要小，但不能因為資源有限讓範圍不完整。</div></div>
+<div class="db c1"><div class="dtag" style="background:rgba(255,255,255,.2);color:#fff">要素二</div><div class="dt" style="font-size:12px">觀察期</div><div class="ds" style="font-size:10px">需涵蓋幾個完整的業務循環。不能太短（非典型時期），也不能太長（讓推進節奏過慢）。</div></div>
+<div class="db c1"><div class="dtag" style="background:rgba(255,255,255,.2);color:#fff">要素三</div><div class="dt" style="font-size:12px">成功判斷</div><div class="ds" style="font-size:10px">三條件：具體數字・可獨立驗證・試點啟動前就定好。不能等試點結束後才定標準。</div></div>
+<div class="db c1"><div class="dtag" style="background:rgba(255,255,255,.2);color:#fff">要素四</div><div class="dt" style="font-size:12px">三個出口</div><div class="ds" style="font-size:10px">試點結束只有三種結果，每種結果對應明確的下一步。</div></div>
+</div>
+<!-- 三個出口：輸出結果，綠/琥珀/珊瑚 -->
+<div class="outs" style="margin-bottom:12px">
+<div class="out og"><div class="ot">✓ 成功且可複製</div><div class="ob">成效達標・成功條件可在其他部門複製 → 進入規模化</div></div>
+<div class="out oa"><div class="ot">△ 成功但不可複製</div><div class="ob">成效達標・但成功依賴特殊條件 → 找出什麼讓它可複製，修正後再擴張</div></div>
+<div class="out or"><div class="ot">✕ 不成功</div><div class="ob">成效沒有達標 → 找出失敗原因，修正重試・換場景・或暫停</div></div>
+</div>
+<!-- 成效評估三個時間點：設計工具/判斷框架，藍色 -->
+<div class="db c0" style="margin-bottom:8px"><div class="dt">成效評估：三個時間點</div><div class="ds">每個時間點的評估目的不同，標準也不同。基準線必須在試點啟動前就建立。</div></div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px">
+<div class="db c3"><div class="dtag" style="background:#B5D4F4;color:#042C53">上線後1個月</div><div class="dt" style="font-size:12px">驗證：跑起來沒有</div><div class="ds" style="font-size:10px">系統有沒有正常運作？員工有沒有在用？有沒有明顯的技術問題？這個時間點不評估效益，只確認跑起來了沒有。</div></div>
+<div class="db c3"><div class="dtag" style="background:#B5D4F4;color:#042C53">上線後3個月</div><div class="dt" style="font-size:12px">驗證：穩不穩定</div><div class="ds" style="font-size:10px">成效數字有沒有在穩定達標？有沒有系統性的問題在累積？這個時間點是最重要的決策點——繼續、調整、還是停止。</div></div>
+<div class="db c3"><div class="dtag" style="background:#B5D4F4;color:#042C53">上線後1年</div><div class="dt" style="font-size:12px">評估：長期ROI</div><div class="ds" style="font-size:10px">投資回報率是否達到預期？這個場景值不值得繼續投？有沒有發現新的擴張機會？</div></div>
+</div>
+<!-- 八件事：設計工具，藍色 -->
+<div class="db c0" style="margin-bottom:8px"><div class="dt">成效評估八件事（上線前必須設計好）</div></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px">
+<div class="db c3" style="padding:9px 12px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:2px">一・評估目的</div><div style="font-size:9px;color:#042C53;line-height:1.4">為什麼要量這個數字</div></div>
+<div class="db c3" style="padding:9px 12px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:2px">二・評估基準線</div><div style="font-size:9px;color:#042C53;line-height:1.4">試點啟動前就建立，沒有基準線等於沒有評估</div></div>
+<div class="db c3" style="padding:9px 12px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:2px">三・評估指標</div><div style="font-size:9px;color:#042C53;line-height:1.4">財務・品質・效率三類都要有</div></div>
+<div class="db c3" style="padding:9px 12px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:2px">四・驗證公式</div><div style="font-size:9px;color:#042C53;line-height:1.4">相關職能共同制定，確保有公信力</div></div>
+<div class="db c3" style="padding:9px 12px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:2px">五・評估方式</div><div style="font-size:9px;color:#042C53;line-height:1.4">三個時間點・評估者與被評估者獨立</div></div>
+<div class="db c3" style="padding:9px 12px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:2px">六・結果應用</div><div style="font-size:9px;color:#042C53;line-height:1.4">達標繼續・不達標找原因・不符預期重新定義</div></div>
+<div class="db c3" style="padding:9px 12px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:2px">七・人員執行評估</div><div style="font-size:9px;color:#042C53;line-height:1.4">區分AI問題和人的執行問題，分開處理</div></div>
+<div class="db c3" style="padding:9px 12px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:2px">八・結果回饋</div><div style="font-size:9px;color:#042C53;line-height:1.4">回饋到工作流設計・管控機制・投資判斷</div></div>
+</div>
+<!-- 五個指標：設計工具，藍色表格 -->
+<div class="db c0" style="margin-bottom:8px"><div class="dt">成效評估五個指標（試點前填入目標數字）</div></div>
+<div style="overflow-x:auto;margin-bottom:10px">
+<table style="min-width:700px;font-size:11px">
+<tr><th>指標</th><th>定義</th><th>衡量的是什麼</th><th>目標方向</th><th>目標數字（試點前填入）</th><th>評估節奏</th></tr>
+<tr><td><strong>正確率</strong></td><td>輸出結果的準確程度</td><td>輸出品質</td><td style="color:var(--teal);font-weight:700">↑</td><td style="color:var(--ink3)">試點前填入</td><td>期間持續觀察＋專項完成後總結</td></tr>
+<tr><td><strong>週期時間</strong></td><td>完成一個工作單元的總時間</td><td>速度與效率</td><td style="color:var(--coral);font-weight:700">↓</td><td style="color:var(--ink3)">試點前填入</td><td>一個專項完成後判斷</td></tr>
+<tr><td><strong>人工介入層數</strong></td><td>同一件事需要幾個人依序處理</td><td>流程精簡程度</td><td style="color:var(--coral);font-weight:700">↓</td><td style="color:var(--ink3)">試點前填入</td><td>期間持續觀察＋季度總結</td></tr>
+<tr><td><strong>使用率</strong></td><td>員工實際透過AI完成工作的比例</td><td>場景落地程度</td><td style="color:var(--teal);font-weight:700">↑</td><td style="color:var(--ink3)">試點前填入</td><td>期間持續觀察</td></tr>
+<tr><td><strong>財務成本</strong></td><td>這個場景的人力與時間成本節省</td><td>財務效益</td><td style="color:var(--coral);font-weight:700">↓</td><td style="color:var(--ink3)">上線前建模型</td><td>上線前建模型・半年和一年追蹤</td></tr>
+</table>
+</div>
+<!-- 規模化三條件：輸出結果，綠色 -->
+<div class="db c0" style="margin-bottom:8px"><div class="dt">規模化：三個條件必須同時達到</div></div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+<div class="db c6"><div class="dtag" style="background:var(--teal-l);color:var(--teal)">條件一</div><div class="dt" style="font-size:12px">數據穩定達標</div><div class="ds" style="font-size:10px">超過一個完整業務週期持續達標，不是一次性的達標。</div></div>
+<div class="db c6"><div class="dtag" style="background:var(--teal-l);color:var(--teal)">條件二</div><div class="dt" style="font-size:12px">有標準手冊</div><div class="ds" style="font-size:10px">工作流・決策規則・管控機制・常見問題處理方式全部文件化，新加入的部門可以靠手冊理解和執行。</div></div>
+<div class="db c6"><div class="dtag" style="background:var(--teal-l);color:var(--teal)">條件三</div><div class="dt" style="font-size:12px">有支援負責人</div><div class="ds" style="font-size:10px">指定一個人負責規模化過程中的問題支援。沒有支援負責人，問題累積沒有人處理，規模化停滯。</div></div>
+</div>
+<div class="rbox" style="margin-top:10px"><strong>↻ 反推觸發</strong>AI轉型負責人每季度判斷成效評估結果是否觸發反推。每年做一次完整反推。執行層面的問題在板塊內解決；框架假設有問題才觸發反推。</div>
+</div>
+<div class="pt">
+<div style="margin-bottom:24px"><div class="ptitle">試點設計與規模化</div><div class="pdesc">怎麼在真實環境中驗證場景設計是否可行？驗證成功之後，怎麼從試點走到全面落地？</div></div>
+<div class="notice"><strong>重要順序：</strong>決策機制設計和管控機制設計必須在試點啟動前完成。成效評估框架在試點啟動後建立，但基準線必須在試點啟動前就記錄好。</div>
+<h2>成效評估八件事</h2>
+<div class="card"><h4>一、評估目的</h4><p>痛點是什麼、為什麼要做、想要改變什麼。不只是量數字，而是知道為什麼要量這個數字。沒有目的的評估，評完之後沒人知道該怎麼辦。</p></div>
+<div class="card"><h4>二、評估基準線（試點啟動前就建立）</h4><p>現況是什麼、有多少資源、想提升多少。基準線必須在導入AI之前就建立，不是之後才補。沒有基準線就沒辦法比較導入AI之後有沒有改善。</p></div>
+<div class="card"><h4>三、評估指標</h4><p>財務指標（成本降低、收入提升）、品質指標（錯誤率、準確率）、效率指標（處理速度、人均產出）。三類指標都要有，只看其中一類會有盲點。</p></div>
+<div class="card"><h4>四、驗證公式與驗證標準</h4><p>由相關職能共同制定，確保評估有公信力。財務指標需要財務共同制定驗證公式，HR說「有效」不夠，需要財務確認數字真的改善了。</p></div>
+<div class="card"><h4>五、評估方式（三個時間點）</h4><p>上線後一個月驗證跑起來沒有、三個月驗證穩定產生價值、一年評估長期ROI。評估者與被評估者需要獨立，不能自己評自己。</p></div>
+<div class="card"><h4>六、評估結果應用</h4><p>達標：繼續並考慮擴大範圍。不達標：找出原因，決定優化還是停止。不符合預期：重新定義目標和標準。沒有結果應用，評估只是一份沒人在乎的報告。</p></div>
+<div class="card"><h4>七、人員執行評估</h4><p>區分AI問題（工具、邏輯、場景設計）和人的執行問題（有沒有認真推動）。突出貢獻者被看見，擺爛者責任明確。兩個分開評估，處理方式完全不同。</p></div>
+<div class="card"><h4>八、評估結果回饋</h4><p>結果必須回饋到三個地方：工作流設計（這個場景需不需要重新設計）、管控機制（指標和頻率需不需要調整）、投資判斷（這個AI投資值不值得繼續）。</p></div>
+<h2>規模化的組織影響</h2>
+<div class="card"><h4>工作量減少的人</h4><p>在規模化之後，某些工作的人力需求減少了。<strong>這個問題需要在規模化啟動前就有答案，不能等到人力過剩了才臨時決定。</strong>是轉移到其他需要人力的工作、培訓後承擔新的職責、還是自然流失？</p></div>
+<div class="cacc"><p><strong>資源受限型鐵律：</strong>第一個場景規模化完成之後，才啟動第二個場景。規模化本身需要資源，同時推進兩個場景會讓兩個都做不好。</p></div>
+</div>
+</div>
+<!-- T8 -->
+<div class="tp" id="t8">
+<div class="pd">
+  <!-- 執行前提：琥珀色，有條件限制 -->
+  <div class="db c4" style="margin-bottom:8px"><div class="dt">執行前提（缺少任何一個，組織設計應該暫緩）</div><div class="ds" style="color:#412402">① 試點規模化完成，有真實的數據　② 老闆親自參與，有權限和意願做實質的組織調整決定</div></div>
+  <!-- 組織設計四步驟：綠色，組織建立階段 -->
+  <div class="db c5" style="margin-bottom:8px"><div class="dt">組織設計：四個步驟（從終態往回推，不是從現在往前調整）</div></div>
+  <div style="display:flex;gap:5px;align-items:stretch;margin-bottom:10px">
+    <div class="db c6" style="flex:1;padding:10px 10px"><div style="font-size:9px;font-weight:700;color:var(--teal);margin-bottom:3px">步驟一</div><div style="font-size:10px;color:#085041;line-height:1.4"><b>定義職能終態假設</b><br>AI充分發展後這個職能剩下什麼？那個剩下的東西才是未來存在的真正理由。</div></div>
+    <div style="display:flex;align-items:center;color:#ccc;font-size:14px">›</div>
+    <div class="db c6" style="flex:1;padding:10px 10px"><div style="font-size:9px;font-weight:700;color:var(--teal);margin-bottom:3px">步驟二</div><div style="font-size:10px;color:#085041;line-height:1.4"><b>盤點差距</b><br>現在的結構、人、工作方式跟終態相比，差距在哪裡？三個層次：人員數量・能力・結構。</div></div>
+    <div style="display:flex;align-items:center;color:#ccc;font-size:14px">›</div>
+    <div class="db c6" style="flex:1;padding:10px 10px"><div style="font-size:9px;font-weight:700;color:var(--teal);margin-bottom:3px">步驟三</div><div style="font-size:10px;color:#085041;line-height:1.4"><b>設計過渡路徑</b><br>從現在走到終態，節奏是什麼？誰先動誰後動？三個過渡期風險必須管理。</div></div>
+    <div style="display:flex;align-items:center;color:#ccc;font-size:14px">›</div>
+    <div class="db c6" style="flex:1;padding:10px 10px"><div style="font-size:9px;font-weight:700;color:var(--teal);margin-bottom:3px">步驟四</div><div style="font-size:10px;color:#085041;line-height:1.4"><b>設計新組織結構</b><br>幾層・什麼角色・怎麼協作・跟AI怎麼分工。從終態反推，不是從現有部門出發調整。</div></div>
+  </div>
+  <!-- 過渡期三個風險：琥珀色，風險警示 -->
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+    <div class="db c4"><div class="dtag" style="background:var(--amber-l);color:var(--amber)">過渡期風險一</div><div class="dt" style="font-size:11px">雙軌並行成本</div><div class="ds" style="font-size:10px">舊的流程還在跑、新的也在跑，短期內反而更重。需要明確設定舊流程的退場時間點。</div></div>
+    <div class="db c4"><div class="dtag" style="background:var(--amber-l);color:var(--amber)">過渡期風險二</div><div class="dt" style="font-size:11px">人的不確定感</div><div class="ds" style="font-size:10px">員工不知道自己的位置會不會消失。最有能力的人往往最先離開。需要提前溝通和安置路徑設計。</div></div>
+    <div class="db c4"><div class="dtag" style="background:var(--amber-l);color:var(--amber)">過渡期風險三</div><div class="dt" style="font-size:11px">無人負責過渡設計</div><div class="ds" style="font-size:10px">有人負責AI導入，有人負責現有組織，但沒有人專門負責「從現在走到未來」這件事。必須指定過渡期負責人。</div></div>
+  </div>
+  <!-- 三類人員轉型路徑：珊瑚/琥珀/綠，對應不同狀態 -->
+  <div class="db c0" style="margin-bottom:8px"><div class="dt">現有人員結構性轉型路徑</div></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+    <div class="db c6"><div class="dt" style="font-size:12px">第一類：可以轉型的人</div><div class="ds" style="font-size:10px">工作性質會改變，但有能力通過培訓和實踐完成轉型。<b>路徑：</b>設計清楚的培訓路徑，讓他們知道需要學什麼。不讓他們在不確定中等待。</div></div>
+    <div class="db c4"><div class="dt" style="font-size:12px">第二類：邊界不清楚的人</div><div class="ds" style="font-size:10px">是否需要根本改變現在還不確定。<b>路徑：</b>先讓他們參與試點，在真實AI工作環境中觀察，再根據觀察結果決定路徑。</div></div>
+    <div class="db c2"><div class="dt" style="font-size:12px">第三類：職位邏輯改變的人</div><div class="ds" style="font-size:10px">職位存在邏輯根本改變了。<b>路徑：</b>直接誠實的溝通，說清楚情況和選項。<b>不要拖延這些溝通。</b></div></div>
+  </div>
+  <!-- 三類稀缺人才：藍色，設計工具/判斷框架 -->
+  <div class="db c0" style="margin-bottom:8px"><div class="dt">三類稀缺人才：定義・畫像・策略・緊迫度</div></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+    <div class="db c3" style="display:flex;flex-direction:column;gap:6px">
+      <div><div class="dtag" style="background:#B5D4F4;color:#042C53">靠找</div><div class="dt" style="font-size:12px">創作者</div><div class="ds" style="font-size:10px">發現AI可以整合應用的場景・重新定義職能可以創造什麼價值。往外想，不是優化現有的東西。</div></div>
+      <div style="border-top:1px solid rgba(26,92,138,.2);padding-top:6px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:3px">畫像特質</div><div style="font-size:10px;color:var(--blue);line-height:1.5">對AI工具有強烈好奇心<br>能跨界理解業務邏輯<br>不滿足於現有框架<br>主動思考「為什麼要這樣做」</div></div>
+      <div style="border-top:1px solid rgba(26,92,138,.2);padding-top:6px"><div style="font-size:9px;font-weight:700;color:var(--blue)">緊迫度：現在就需要（少數幾個）</div></div>
+    </div>
+    <div class="db c3" style="display:flex;flex-direction:column;gap:6px">
+      <div><div class="dtag" style="background:#B5D4F4;color:#042C53">靠培養</div><div class="dt" style="font-size:12px">設規則的人</div><div class="ds" style="font-size:10px">把創作者提煉出的場景或複雜場景，轉化成清楚的規則和標準。往內想，讓模糊的事情變得可執行。</div></div>
+      <div style="border-top:1px solid rgba(26,92,138,.2);padding-top:6px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:3px">畫像特質</div><div style="font-size:10px;color:var(--blue);line-height:1.5">邏輯清晰・善於系統化<br>對細節有要求<br>能把模糊的事情說清楚<br>有耐心處理複雜規則設計</div></div>
+      <div style="border-top:1px solid rgba(26,92,138,.2);padding-top:6px"><div style="font-size:9px;font-weight:700;color:var(--blue)">緊迫度：現在就需要（每個職能都需要）</div></div>
+    </div>
+    <div class="db c3" style="display:flex;flex-direction:column;gap:6px">
+      <div><div class="dtag" style="background:#B5D4F4;color:#042C53">內部成長</div><div class="dt" style="font-size:12px">跨域判斷者</div><div class="ds" style="font-size:10px">在HR、業務、AI三個領域之間做取捨和判斷。從設規則的人成長出來，需要時間和跨域場景磨練。</div></div>
+      <div style="border-top:1px solid rgba(26,92,138,.2);padding-top:6px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:3px">畫像特質</div><div style="font-size:10px;color:var(--blue);line-height:1.5">同時理解職能・業務・AI能力邊界<br>判斷被HR和業務兩端同時採納<br>在衝突中做出讓各方接受的決策</div></div>
+      <div style="border-top:1px solid rgba(26,92,138,.2);padding-top:6px"><div style="font-size:9px;font-weight:700;color:var(--blue)">緊迫度：中期才需要，現在開始佈局</div></div>
+    </div>
+  </div>
+</div>
+<div class="pt">
+<div style="margin-bottom:24px"><div class="ptitle">組織設計與人才策略</div><div class="pdesc">AI轉型最終會改變組織的樣子——哪些職能需要擴大、哪些需要縮減、哪些需要根本重新定義。</div></div>
+<h2>人才策略七個步驟</h2>
+<div class="notice" style="border-left:3px solid var(--ink);background:var(--paper2);margin-bottom:16px"><strong>NVIDIA的組織設計方向</strong><br>NVIDIA目標是75,000名員工加上750萬個agents共同工作——每位員工平均管理100個AI agents。AI時代的組織設計邏輯不再是「一個人做一件工作」，而是「一個人管理多個AI完成多件工作」。終態假設的設計方向：不是問這個職能需要多少人，而是問這個職能的人需要管理哪些AI。</div>
+<div class="card"><h4>步驟一：需要什麼人</h4><p>依據組織設計方向和AI衝擊評估結果來回答，不是憑感覺。三類人的緊迫度不同：創作者現在就需要少數幾個、設規則的人現在每個職能都需要、跨域判斷者中期才需要現在開始佈局。</p></div>
+<div class="card"><h4>步驟1.5：現有人才盤點</h4><p>用步驟一定義的標準，盤點現有人員——誰有創作者特質、誰有設規則潛力、誰已在做跨域判斷。盤點完才知道差距在哪裡。沒有盤點就直接招募，是在浪費資源。</p></div>
+<div class="card"><h4>步驟二：人從哪裡來</h4><p>創作者：外部找有業務背景轉HR或做過AI應用設計的人，市場上很少需要主動出擊。設規則的人：內部識別優先，找邏輯清晰的現有員工。跨域判斷者：只能從內部成長，外部招募無效。</p></div>
+<div class="card"><h4>步驟三：人怎麼用</h4><p>三類人的協作機制：創作者發現場景後交棒給設規則的人落地，設規則的人遇到跨域衝突時拉跨域判斷者進來，三類人的邊界要清楚。</p></div>
+<div class="card"><h4>步驟四：人怎麼成長</h4><p>判斷力靠真實高風險場景逼出來，不是課程。成長曲線評估三件事：有沒有真的在長、有沒有天花板、能不能回饋公司。</p>
+<p style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)"><strong>SAP的研究指出一個需要注意的問題：</strong>AI吸收了傳統重複性任務，但這些任務原本是初級員工累積判斷力的路徑，學習機會隨著工作一起消失了。答案是：用真實的AI輸出當練習場——讓新人負責審核AI的輸出、識別AI的錯誤、改善AI的規則。這是新時代的初級人才成長路徑。</p></div>
+<div class="card"><h4>步驟五：人怎麼留（含早期離意信號）</h4>
+<p>三類人的留才機制完全不同：</p>
+<ul>
+<li><strong>創作者</strong>靠有趣的問題留下來。早期離意信號：開始重複提案、對新工具失去好奇心、提案越來越保守。</li>
+<li><strong>設規則的人</strong>靠成長感和被看見留下來。早期離意信號：只做執行不主動設計規則、不再挑戰現有設計的合理性。</li>
+<li><strong>跨域判斷者</strong>靠影響力和複雜度留下來。早期離意信號：開始迴避複雜場景、判斷越來越傾向其中一個領域。</li>
+</ul>
+</div>
+<div class="card"><h4>步驟六：人怎麼評價</h4><p>創作者：評場景品質和落地性。設規則的人：評規則的完整度和可執行性。跨域判斷者：評判斷的採納率和影響力。三類人用同一套評價標準，注定只有一類有效。</p></div>
+<div class="card"><h4>步驟七：策略迭代</h4><p>當組織設計調整、外部環境改變，人才策略需要跟著更新。不迭代，人才策略會跟組織現實脫節。</p></div>
+  <div class="notice" style="border-left:3px solid var(--blue);background:var(--blue-l);margin-bottom:16px"><strong style="color:var(--blue)">Microsoft 31,000人研究確認</strong><br>AI時代最有價值的人類能力是：發現機會（對應創作者）、在模糊狀況下建立規則（對應設規則的人）、從多個輸出中做決策（對應跨域判斷者）。框架定義的三類稀缺人才，是有實際數據支撐的，不是理論推導。</div>
+      <h2>變革管理三維度</h2>
+<div class="card"><h4>AI素養</h4><p>讓員工理解AI是什麼、能做什麼、不能做什麼。不是讓每個人都成為AI專家，而是讓每個人都能在自己的工作中理性地和AI協作。</p></div>
+<div class="card"><h4>工作流整合</h4><p>讓員工在真實工作中體驗AI的好處。讓員工參與第一個試點場景的設計和執行，是比任何培訓課程都有效的學習方式。</p></div>
+<div class="card"><h4>心理安全</h4><p>在第一個場景試點到規模化完成之前：明確告訴員工這個階段的AI導入不會裁員，而是讓大家的工作變得更好。沒有這個承諾，員工的焦慮和抵抗不會消除。</p></div>
+</div>
+</div>
+
+<!-- T9 -->
+<div class="tp" id="t9">
+<div class="pd">
+  <!-- 三層管理架構：珊瑚/淺/灰，由重要到補充 -->
+  <div class="db c0" style="margin-bottom:8px"><div class="dt">AI管理視角：三層架構（防止表面功夫的核心機制）</div></div>
+  <div style="display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:12px">
+    <div class="db c1"><div class="dt" style="font-size:12px">公司層：看整體結果</div><div class="ds" style="font-size:10px">AI導入後整體人效、成本結構、戰略方向是否在改善。責任人：AI轉型負責人統籌・老闆最終決策。頻率：每季度。</div></div>
+    <div class="db c2"><div class="dt" style="font-size:12px">部門層：看場景落地</div><div class="ds" style="font-size:10px">這個季度哪些AI場景跑起來了、有沒有產生可衡量的價值。防止表面功夫：場景有沒有真的跑起來・數字有沒有達到・不是一個人在用而是整個團隊在用。頻率：每個完整業務週期。</div></div>
+    <div class="db c8"><div class="dt" style="font-size:12px">員工層：看使用行為</div><div class="ds" style="font-size:10px">有沒有真的在用AI・用的品質如何・有沒有在改善自己的工作方式。責任人：直屬主管。頻率：日常管理中持續觀察。</div></div>
+  </div>
+  <!-- 決策機制：藍色，設計工具 -->
+  <div class="db c0" style="margin-bottom:8px"><div class="dt">決策機制：四種類型 × 三個維度（審核機制・AI邏輯維護・責任歸屬）</div></div>
+  <div style="overflow-x:auto;margin-bottom:12px">
+    <table style="min-width:800px;font-size:11px">
+      <tr><th>決策類型</th><th>適用條件</th><th>維度二：審核機制</th><th>維度三：AI邏輯維護</th><th>責任歸屬</th></tr>
+      <tr><td><strong>AI直接執行</strong></td><td>規則清晰＋風險低。能被寫成SOP。</td><td>定期抽查品質，不需每次人工介入。<br><small style="color:#888">HR案例：薪酬助理每月抽查5%結果，低於98%升級主管審查</small></td><td>法規或政策異動時更新邏輯，職能主管定規則，IT執行。<br><small style="color:#888">HR案例：勞基法修訂→薪酬主管定規則→IT更新→助理驗證</small></td><td>雙層責任：邏輯錯誤由設計者負責；抽查未發現由審核人負責</td></tr>
+      <tr><td><strong>AI建議人審</strong></td><td>規則清晰＋風險高。</td><td>每次都審，<b>審邏輯不只審結果</b>。人需理解AI為何這樣判斷。<br><small style="color:#888">HR案例：薪酬主管審異常時需看AI判斷依據，確認合理才批准</small></td><td>每季評估準確率和偏差方向，誤判率過高時重新定義判斷維度。<br><small style="color:#888">HR案例：離職預警誤判率超20%→HRBP重定維度→數據團隊調整</small></td><td>AI建議錯誤由邏輯設計者負責；人審核批准後由審核人負責</td></tr>
+      <tr><td><strong>人決策AI輔助</strong></td><td>規則不清晰＋風險低。</td><td>不需固定審核，但決策過程需記錄，供日後回溯。<br><small style="color:#888">HR案例：HRBP記錄參考哪些AI數據和判斷理由，半年後評估有效性</small></td><td>確保AI提供數據準確完整，定期確認數據品質。<br><small style="color:#888">HR案例：員工技能和學習數據每季確認完整性</small></td><td>人完全承擔決策責任；數據不準確由數據管理員負責，兩層分開</td></tr>
+      <tr><td><strong>人決策AI提供資訊</strong></td><td>規則不清晰＋風險高。AI只整理資訊，不給建議。</td><td>審核設計在人的決策過程上，確保足夠人員參與，不能一人拍板。<br><small style="color:#888">HR案例：高階任用需用人主管、HR負責人、總經理三方確認</small></td><td>確保AI提供資訊完整中立，無系統性偏差，每半年由HR負責人審查。</td><td>參與決策的所有人共同承擔；AI資訊偏差未發現由HR負責人承擔</td></tr>
+    </table>
+  </div>
+  <!-- 管控機制七件事：藍色，設計工具 -->
+  <div class="db c0" style="margin-bottom:8px"><div class="dt">管控機制：七件事＋偏離處理三條路</div></div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px">
+    <div class="db c3" style="padding:10px 12px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:3px">0・管控前置設計</div><div style="font-size:10px;color:#042C53;line-height:1.4">沒有管控機制，不允許上線。管控機制是上線的前提條件。</div></div>
+    <div class="db c3" style="padding:10px 12px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:3px">1・管控對象優先順序</div><div style="font-size:10px;color:#042C53;line-height:1.4">還沒驗證完整的・影響交付的・影響接單的・影響多個部門的・影響公司利潤的。符合越多，管控強度越高。</div></div>
+    <div class="db c3" style="padding:10px 12px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:3px">2・管控指標</div><div style="font-size:10px;color:#042C53;line-height:1.4">準確率・異常頻率・使用率・產出品質。</div></div>
+    <div class="db c3" style="padding:10px 12px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:3px">3・管控頻率</div><div style="font-size:10px;color:#042C53;line-height:1.4">高風險場景主動持續監控。低風險場景被動觸發。不能所有場景用同樣頻率，資源會被稀釋。</div></div>
+    <div class="db c3" style="padding:10px 12px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:3px">4・管控工具</div><div style="font-size:10px;color:#042C53;line-height:1.4">儀表板（即時看數字）・自動警報（異常自動通知）・定期報告（趨勢分析）。不同層級用不同工具。</div></div>
+    <div class="db c3" style="padding:10px 12px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:3px">5・管控責任人</div><div style="font-size:10px;color:#042C53;line-height:1.4">員工看自己的・主管看團隊的・高層看跨部門的・總經理看公司的。每個層級都有自己要管的東西。</div></div>
+    <div class="db c3" style="padding:10px 12px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:3px">6・偏離處理</div><div style="font-size:10px;color:#042C53;line-height:1.4">發現偏離時觸發三條路流程（A路・B路・C路）。偏離處理不是臨時應變，是有設計好的標準流程可以遵循。</div></div>
+  </div>
+  <!-- 偏離處理三條路：珊瑚/琥珀/藍，對應不同問題類型 -->
+  <div class="db c0" style="margin-bottom:8px"><div class="dt">偏離處理：三條路（先判斷是哪種問題，再走對應的處理路徑）</div></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+    <div class="db c2">
+      <div class="dtag" style="background:var(--coral-l);color:var(--coral)">A路：決策分類錯誤</div>
+      <div style="font-size:10px;color:#712B13;line-height:1.6;margin-top:4px">審核人提出說明 → 上升至授權層級 → 判斷是否確實分類錯誤<br><b>是：</b>重新校準分類・修改規則・通知相關人員・驗證・歸檔<br><b>否：</b>說明分類正確原因・記錄誤判・持續觀察</div>
+    </div>
+    <div class="db c4">
+      <div class="dtag" style="background:var(--amber-l);color:var(--amber)">B路：單次數據錯誤</div>
+      <div style="font-size:10px;color:#412402;line-height:1.6;margin-top:4px">先修正這次數據 → 判斷是否系統性問題<br><b>是系統性：</b>觸發C路，審核人同步提出說明<br><b>非系統性：</b>修改參數・記錄異常・歸檔・迴歸正常</div>
+    </div>
+    <div class="db c3">
+      <div class="dtag" style="background:#B5D4F4;color:#042C53">C路：AI邏輯錯誤</div>
+      <div style="font-size:10px;color:#042C53;line-height:1.6;margin-top:4px">判斷影響範圍<br><b>單一職能：</b>職能主管決定・重新定義規則・IT執行更新・驗證・歸檔<br><b>跨部門：</b>上升授權層級・跨部門共同定義新規則・IT更新・驗證・歸檔</div>
+    </div>
+  </div>
+  <!-- 資訊安全：珊瑚/珊瑚深，風險防範 -->
+  <div class="db c0" style="margin-bottom:8px"><div class="dt">AI治理框架：資訊安全（雙向防範＋七層設計）</div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+    <div class="db c2"><div class="dt" style="font-size:12px">防範方向一：數據往外流（洩漏）</div><div class="ds" style="font-size:10px">四個等級：最高機密（財報・核心技術・客戶機密，絕對不能進任何AI工具）・機密（員工薪資・人事資料，只能在嚴格權限的內部AI工具使用）・內部使用（可在授權AI工具使用）・公開（可自由使用）</div></div>
+    <div class="db c1"><div class="dt" style="font-size:12px">防範方向二：錯誤數據往內進（知識庫污染）</div><div class="ds" style="font-size:10px">多數公司只防洩漏，但知識庫污染是慢性病，比洩漏更難被發現。員工貪圖方便把錯誤資訊餵進知識庫，AI學了錯誤的東西，之後所有相關場景的輸出都會出問題。製造業特別要注意——製程知識隱性部分多，容易被不準確地記錄進知識庫。</div></div>
+  </div>
+  <!-- 七層設計：藍色，設計工具 -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px">
+    <div class="db c3" style="padding:9px 12px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:2px">層一・資訊分級</div><div style="font-size:9px;color:#042C53;line-height:1.4">最高機密・機密・內部使用・公開，四個等級，決定哪些資料能進AI</div></div>
+    <div class="db c3" style="padding:9px 12px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:2px">層二・工具審核</div><div style="font-size:9px;color:#042C53;line-height:1.4">員工只能使用公司授權的AI工具清單，不能自行使用外部工具處理公司資料</div></div>
+    <div class="db c3" style="padding:9px 12px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:2px">層三・入口管控</div><div style="font-size:9px;color:#042C53;line-height:1.4">依資訊等級定義誰能把什麼資料放進AI，最高機密任何情況下都不能進</div></div>
+    <div class="db c3" style="padding:9px 12px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:2px">層四・審核機制</div><div style="font-size:9px;color:#042C53;line-height:1.4">機密以上的資訊進入AI之前，需要有審核者確認，不能員工自己決定</div></div>
+    <div class="db c3" style="padding:9px 12px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:2px">層五・定期清查</div><div style="font-size:9px;color:#042C53;line-height:1.4">定期回頭檢查知識庫有沒有超出等級的資訊、過時或錯誤的資訊需要清除</div></div>
+    <div class="db c3" style="padding:9px 12px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:2px">層六・員工教育</div><div style="font-size:9px;color:#042C53;line-height:1.4">讓所有人在使用AI工具之前，清楚知道資訊分級規則和對應的使用限制</div></div>
+    <div class="db c3" style="padding:9px 12px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:2px">層七・洩漏應變</div><div style="font-size:9px;color:#042C53;line-height:1.4">萬一發生資訊洩漏，第一時間怎麼處理・誰負責・怎麼通知・怎麼補救，洩漏發生之前就設計好</div></div>
+  </div>
+  <!-- 兩段式責任：琥珀/珊瑚，時間限制 -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <div class="db c4"><div class="dtag" style="background:var(--amber-l);color:var(--amber)">學習期：記錄不追究</div><div class="dt" style="font-size:12px">第一個場景試點到規模化完成之前</div><div class="ds" style="font-size:10px">出錯是正常的，不讓員工因為怕被追責而不敢嘗試或不敢回報問題。同樣的錯誤發生兩次以上，才追究。</div></div>
+    <div class="db c1"><div class="dtag" style="background:rgba(255,255,255,.2);color:#fff">執行期：正式追究</div><div class="dt" style="font-size:12px">第一個場景規模化完成之後</div><div class="ds" style="font-size:10px">組織已有足夠學習，規則已清楚，正式追究責任是合理的。第一道防線對操作層面負責，第二道對設計和監控層面負責。</div></div>
+  </div>
+</div>
+<div class="pt">
+<div style="margin-bottom:24px"><div class="ptitle">AI管理視角與治理框架</div><div class="pdesc">AI場景上線之後，如何確保AI持續產生價值、風險在可控範圍內、責任歸屬清楚。</div></div>
+<h2>AI治理框架四個維度</h2>
+<div class="card"><h4>維度一：權限（七層設計）</h4><p>設計邏輯：從場景出發，不是從職位出發。兩層設計：職位基礎權限（底線，不能超過）加場景附加權限（臨時，結束就收回）。七個層次：①共用內容定義→②職位操作權限（決策・修改・閱讀・下載・轉發・複製・建立副本七種操作的邊界）→③場景附加權限→④權限審批流程（場景負責人由高層指定）→⑤定期審查機制（每季度）→⑥留痕機制（保存至少兩年）→⑦緊急情況處理（涉及機密・財報・法規即使緊急仍需C-level介入）</p></div>
+<div class="card"><h4>維度二：邊界（三類加後果）</h4><p>法規邊界（外部強制，違反就是違法）、道德邊界（公司主動選擇的價值觀）、損害公司利益的邊界（包括故意和無意）。違反後果需在員工知道邊界的同時就被告知。</p></div>
+<div class="card"><h4>維度三：資訊安全（雙向防範七層）</h4><p>雙向防範的核心邏輯：多數公司只防洩漏，但知識庫污染是更隱性的風險。七層：①資訊分級制度→②AI工具審核機制（員工不能自行使用未經審核的外部AI工具）→③入口管控→④審核機制→⑤定期清查（檢查知識庫有沒有超出等級的資訊、過時或錯誤的資訊）→⑥員工教育→⑦洩漏應變機制（洩漏發生之前就設計好）</p></div>
+<div class="card"><h4>維度四：責任歸屬（三道防線）</h4><p><strong>第一道（執行層）：</strong>日常操作者・行動決策人・IT技術執行者。<strong>第二道（監督層）：</strong>AI轉型負責人・各場景職能主管・法務合規。<strong>第三道（保證層）：</strong>現階段替代機制——每半年邀請外部顧問或同業做一次非正式框架審查，或由HR負責人定期整理基層員工真實反饋直接給老闆，確保老闆聽到的不只是主管層面過濾後的信息。</p></div>
+<div class="notice" style="border-left:3px solid var(--blue);background:var(--blue-l);margin-bottom:16px"><strong style="color:var(--blue)">Oracle Fusion 2026確認的決策設計原則</strong><br>Oracle Fusion Agentic Applications for HR於2026年4月9日正式上市，其核心設計原則是：不是問AI能不能做，而是問這個決定換一個人來做結果會不會不同。有唯一正確答案的AI做，沒有唯一正確答案的人做。這個標準和框架的決策機制設計邏輯完全一致，而且是全球最大HR軟體公司用上市產品確認的。</div>
+<h2>場景設計說明書與問題知識庫</h2>
+<div class="card"><h4>場景設計說明書</h4><p>每個AI場景都需要一份說明書，記錄：場景設計邏輯、人機分工說明、決策機制（含四種類型的三個維度設計）、管控機制、驗收標準、已知的風險和邊界。新人的教學材料・問題的追查依據・場景迭代的基準文件。</p></div>
+<div class="card"><h4>問題知識庫</h4><p>所有遇到的問題和處理方式都記錄在問題知識庫裡。讓組織從錯誤中學習而不是重複犯同樣的錯誤。維護責任：AI轉型負責人確保持續更新。</p></div>
+</div>
+</div>
+<!-- T10 -->
+<div class="tp" id="t10">
+<div class="pd">
+  <!-- 統籌角色四個責任：綠色，組織建立 -->
+  <div class="db c5" style="margin-bottom:8px"><div class="dt">AI轉型負責人：四個責任</div><div class="ds">框架的統籌者，不是某個板塊的負責人。現階段建議由總經理擔任，HR負責人作為日常第二道防線。</div></div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px">
+    <div class="db c6"><div class="dtag" style="background:var(--teal-l);color:var(--teal)">責任一</div><div class="dt" style="font-size:11px">推動地基討論</div><div class="ds" style="font-size:10px">確保老闆的地基討論真正發生，輸出達到可以作為後續板塊基礎的標準。</div></div>
+    <div class="db c6"><div class="dtag" style="background:var(--teal-l);color:var(--teal)">責任二</div><div class="dt" style="font-size:11px">統籌推進節奏</div><div class="ds" style="font-size:10px">確保該並行的在並行・該等前提的在等前提・資源衝突在發生前就被解決。</div></div>
+    <div class="db c6"><div class="dtag" style="background:var(--teal-l);color:var(--teal)">責任三</div><div class="dt" style="font-size:11px">維護治理框架</div><div class="ds" style="font-size:10px">治理框架需要隨著AI應用的擴展持續更新，不能固化。</div></div>
+    <div class="db c6"><div class="dtag" style="background:var(--teal-l);color:var(--teal)">責任四</div><div class="dt" style="font-size:11px">監控成效判斷反推</div><div class="ds" style="font-size:10px">解讀成效評估數據，判斷是執行問題・場景問題・還是框架假設需要更新。</div></div>
+  </div>
+  <!-- 職能協作介面：藍色，設計工具/時間節點 -->
+  <div class="db c0" style="margin-bottom:8px"><div class="dt">職能協作介面：四個關鍵節點</div></div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px">
+    <div class="db c3"><div style="font-size:10px;font-weight:700;color:var(--blue);margin-bottom:3px">介面一</div><div style="font-size:10px;color:#042C53;line-height:1.4">IT數據基礎盤點←各業務部門<br><b>試點啟動前2個月完成</b></div></div>
+    <div class="db c3"><div style="font-size:10px;font-weight:700;color:var(--blue);margin-bottom:3px">介面二</div><div style="font-size:10px;color:#042C53;line-height:1.4">各部門提供基準線→財務建立ROI公式<br><b>場景確認後2週內完成</b></div></div>
+    <div class="db c3"><div style="font-size:10px;font-weight:700;color:var(--blue);margin-bottom:3px">介面三</div><div style="font-size:10px;color:#042C53;line-height:1.4">HR人員盤點←各部門主管<br><b>職能影響評估啟動後2週內完成</b></div></div>
+    <div class="db c3"><div style="font-size:10px;font-weight:700;color:var(--blue);margin-bottom:3px">介面四</div><div style="font-size:10px;color:#042C53;line-height:1.4">業務部門工作流梳理初稿←各部門主管<br><b>場景選定後1個月內完成</b></div></div>
+  </div>
+  <!-- 現況盤點四個問題：珊瑚紅，必走核心步驟 -->
+  <div class="db c1" style="margin-bottom:8px"><div class="dt">現況盤點工具：四個核心問題</div><div class="ds">本質：結構化討論指南，不是問卷。老闆帶著核心團隊走完四個問題，輸出現況定位和第一步行動。</div></div>
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
+    <div class="db c2"><div class="dt" style="font-size:12px">問題一：我們的數據現在能不能用？</div><div class="ds" style="font-size:10px">針對三個最可能的AI候選場景方向，用四個維度逐一判斷：存在性・完整性・正確性・可分析性。</div></div>
+    <div class="db c2"><div class="dt" style="font-size:12px">問題二：外部壓力有多大？</div><div class="ds" style="font-size:10px">過去一年，你的直接客戶有沒有提出讓你們感到壓力的新要求？你最擔心的競爭對手現在在做什麼？</div></div>
+    <div class="db c2"><div class="dt" style="font-size:12px">問題三：我們有多少資源可以投入？</div><div class="ds" style="font-size:10px">AI轉型今年有沒有明確的預算？能投入的人力是多少？老闆每週願意投入多少時間在這件事上？</div></div>
+    <div class="db c2"><div class="dt" style="font-size:12px">問題四：讓AI轉型跑起來，現在缺什麼？</div><div class="ds" style="font-size:10px">決策層（老闆有沒有把AI轉型列為自己親自負責的事）・執行層（各職能第一個任務）・前提條件（統籌角色・治理底線・協作機制）</div></div>
+  </div>
+</div>
+<div class="pt">
+<div style="margin-bottom:24px"><div class="ptitle">執行支撐</div><div class="pdesc">框架設計好了，但框架需要人來推動、需要每個職能知道自己的角色、需要一個工具讓公司知道從哪裡開始。</div></div>
+<h2>各職能行動指南</h2>
+<div class="card"><h4>IT職能</h4><p><strong>數據基礎盤點</strong>（試點啟動前兩個月完成）：確認各系統的數據品質現況，針對候選場景方向做可用性評估。<strong>系統整合評估</strong>：確認現有系統能否支撐AI場景的技術需求。<strong>AI工具安全審核機制建立</strong>：在任何AI工具被正式使用之前，建立工具安全審核的流程和標準。</p></div>
+<div class="card"><h4>HR職能</h4><p><strong>人員盤點</strong>（職能影響評估啟動後兩週內完成）：確認現有人員的AI相關能力現況、轉型潛力、和轉型風險。<strong>變革管理基礎溝通設計</strong>：在第一個試點場景啟動之前，設計員工溝通計畫。沒有提前做，試點啟動後員工的焦慮和抵抗會讓試點的執行品質大幅下降。<strong>基礎AI素養培訓計畫設計</strong>：試點啟動前完成設計，試點啟動時同步推出。</p></div>
+<div class="card"><h4>財務職能</h4><p><strong>建立AI投資的財務基準線</strong>：在各部門提供業務基準線數據後兩週內完成ROI驗證公式。沒有財務基準線，ROI計算沒有基礎，投資決策只能靠感覺。</p></div>
+<div class="card"><h4>業務核心職能（生產・品管・採購・業務）</h4><p><strong>工作流梳理初稿</strong>（場景選定後一個月內完成）：不需要完美，需要真實——把現在工作實際怎麼流動畫出來。<strong>提供業務基準線數據</strong>：配合財務部門建立ROI驗證公式。</p></div>
+<h2>現況盤點工具：三個輸出</h2>
+<div class="cdk">
+<h4>輸出一：現況定位</h4><p>地基還沒定義 → 從地基開始。地基有了但數據基礎薄弱 → 從數位化補課開始。地基有了數據基本可用但前提條件沒有具備 → 從必要前置任務開始。地基有了數據可用前提條件具備 → 進入場景選擇。</p>
+<h4>輸出二：最緊迫的三個缺口</h4><p>從四個問題的討論裡，找出對框架推進影響最大的三個缺口，依緊迫程度排序。影響最大的排第一，不是最容易解決的排第一。</p>
+<h4>輸出三：第一步的具體行動</h4><p>現在最重要的一件事是什麼、誰負責、什麼時候開始。不是一份計畫，就是一件事。</p>
+</div>
+</div>
+</div>
+
+<!-- T11 -->
+<div class="tp" id="t11">
+<div class="pd">
+  <!-- 三個邊界：藍色，設計工具/判斷框架 -->
+  <div class="db c0" style="margin-bottom:8px"><div class="dt">AI改變了什麼規則：三個邊界同時被打破</div></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+    <div class="db c3"><div class="dtag" style="background:#B5D4F4;color:#042C53">能力邊界被打破</div><div class="dt" style="font-size:12px">從理解到執行的整條鏈</div><div class="ds" style="font-size:10px">以前AI只能取代單一能力。這次AI可以承接從理解模糊需求到自主執行的整條鏈。錯誤的規模也被放大——規則設錯了，AI會忠實地大規模執行到底。</div></div>
+    <div class="db c3"><div class="dtag" style="background:#B5D4F4;color:#042C53">時間邊界被打破</div><div class="dt" style="font-size:12px">打破人的工作上限</div><div class="ds" style="font-size:10px">人每天8-10小時、經驗累積有限，AI可以24小時運作，且不受既有框架限制。每個人的工作上限被重新設定。</div></div>
+    <div class="db c3"><div class="dtag" style="background:#B5D4F4;color:#042C53">擴散邊界被打破</div><div class="dt" style="font-size:12px">競爭優勢保鮮期縮短</div><div class="ds" style="font-size:10px">過去需要多年時間驗證的事，現在可以快速學習和提煉。競爭優勢的保鮮期從幾年可能變成幾個月。</div></div>
+  </div>
+  <!-- 四種觸發模式：灰到綠漸進，補充到重要 -->
+  <div class="db c0" style="margin-bottom:8px"><div class="dt">組織變化的四種觸發模式</div><div class="ds">大多數組織走被動觸發路。主動觸發速度最快，但需要老闆持續在場。</div></div>
+  <div style="display:flex;gap:6px;align-items:stretch;margin-bottom:12px">
+    <div class="db c8" style="flex:1;padding:10px 12px"><div style="font-size:10px;font-weight:700;color:var(--coral);margin-bottom:3px">被動觸發</div><div style="font-size:10px;color:var(--ink2);line-height:1.4">競爭對手用AI做到你做不到的事，開始失去市場。大多數組織走這條路。</div></div>
+    <div style="display:flex;align-items:center;color:#ccc;font-size:14px">›</div>
+    <div class="db c8" style="flex:1;padding:10px 12px"><div style="font-size:10px;font-weight:700;color:var(--amber);margin-bottom:3px">機會觸發</div><div style="font-size:10px;color:var(--ink2);line-height:1.4">內部某個部門用AI跑出明顯更好的結果，被高層看到，從試點擴散。</div></div>
+    <div style="display:flex;align-items:center;color:#ccc;font-size:14px">›</div>
+    <div class="db c4" style="flex:1;padding:10px 12px"><div style="font-size:10px;font-weight:700;color:var(--amber);margin-bottom:3px">危機觸發</div><div style="font-size:10px;color:#412402;line-height:1.4">外部衝擊逼著組織在短時間內做平時不敢做的事。</div></div>
+    <div style="display:flex;align-items:center;color:#ccc;font-size:14px">›</div>
+    <div class="db c5" style="flex:1;padding:10px 12px"><div style="font-size:10px;font-weight:700;color:#fff;margin-bottom:3px">主動觸發</div><div style="font-size:10px;color:rgba(255,255,255,.82);line-height:1.4">老闆主動召集・思考場景・推動轉型。速度最快，但需要老闆持續在場，且必須在某個時間點產生真實成果來延續動能。</div></div>
+  </div>
+  <!-- 中間層三條路：綠/琥珀/珊瑚，對應不同結果 -->
+  <div class="db c0" style="margin-bottom:8px"><div class="dt">中間層最危險：不會明著反對，但會隱性拖慢</div><div class="ds">他們的執行追蹤工作被AI取代，但又沒有被培養成能設規則和判斷邊界的人，陷入尷尬處境。</div></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+    <div class="db c6"><div class="dtag" style="background:var(--teal-l);color:var(--teal)">往上走</div><div class="dt" style="font-size:12px">成為設規則或跨域判斷者</div><div class="ds" style="font-size:10px">需要主動擴大視野，組織也需要給跨域場景和機會。能走的人是少數。</div></div>
+    <div class="db c4"><div class="dtag" style="background:var(--amber-l);color:var(--amber)">往深走</div><div class="dt" style="font-size:12px">成為某領域的專家型設規則者</div><div class="ds" style="font-size:10px">比第一條路容易，但若深入的領域本身被壓縮，這條路會走窄。</div></div>
+    <div class="db c2"><div class="dtag" style="background:var(--coral-l);color:var(--coral)">被架空</div><div class="dt" style="font-size:12px">繼續做現在的事，工作越來越少</div><div class="ds" style="font-size:10px">不是被開除，而是慢慢邊緣化，直到組織重組時位置消失。</div></div>
+  </div>
+  <!-- 台積電案例：灰色，補充說明 -->
+  <div class="db c0" style="margin-bottom:8px"><div class="dt">台積電案例：完整框架套用</div></div>
+  <div style="overflow-x:auto;margin-bottom:10px">
+    <table style="min-width:700px;font-size:11px">
+      <tr><th>板塊</th><th>台積電的答案</th><th>對你們公司的啟示</th></tr>
+      <tr><td><strong>地基</strong></td><td>客戶選台積電：先進製程良率最高・交期可靠・技術保密性強。最脆弱的環節：良率控制——靠資深工程師的隱性知識支撐，人走了知識就消失了。</td><td>台積電不是問「哪個流程可以用AI」，而是問「AI能怎麼強化我們的核心護城河」。</td></tr>
+      <tr><td><strong>工作流設計</strong></td><td>現有（全靠人工）：設備監控→製程參數調整→異常偵測→工程師判斷→修正執行→品質驗證。<br>新分工：AI主導設備監控・異常偵測・例行參數調整；人主導複雜異常判斷・製程創新・邊界定義。交接點：AI偵測到超出閾值的異常，自動升級給工程師，閾值由工程師定義並定期更新。</td><td>工作流改造不是把AI加進去，而是重新設計哪些步驟AI主導、哪些人主導、交接點怎麼設計。</td></tr>
+      <tr><td><strong>職能影響評估</strong></td><td>製程工程師：大量時間在監控設備和處理例行異常，真正做製程優化的時間不足。短期（防禦型）：AI承接例行監控，工程師轉向複雜問題判斷。中期（進攻型）：工程師從「解決已知問題」升級到「設計下一代製程」。</td><td>同一個職能，短期是防禦型，中期是進攻型，分開評估，優先順序不同。</td></tr>
+      <tr><td><strong>人才策略</strong></td><td>最稀缺的創作者：能同時理解製程物理限制和AI工具能力的工程師。最大的留才風險：資深工程師的隱性知識如果沒有被系統化，人走了知識就消失了。成長路徑：3個月看規則有沒有被AI成功學習，6個月看有沒有減少重複判斷，1年看有沒有開始發現規則的邊界問題。</td><td>留才不只是留人，更要讓知識留在組織裡。人才策略必須包含隱性知識系統化機制。</td></tr>
+      <tr><td><strong>組織設計終態假設</strong></td><td>製程工程師的核心價值從「執行和監控」轉移到「製程規則設計和異常邊界定義」。組織結構向兩端集中：頂端是製程研發和定義，底端是設備物理維護，中間的例行執行層大幅縮減。過渡期最大風險：大量資深工程師的隱性知識如何在重組過程中被保留和數位化。</td><td>組織重組最大的風險不是結構設計，而是過渡期的知識保留。這個風險需要在設計過渡路徑時被明確處理。</td></tr>
+      <tr><td><strong>護城河邏輯</strong></td><td>不是靠現在的知識，而是靠持續跑得比任何人都快。AI加進來之後，製程推進速度可以更快——動態維持的差距，不是靜態的知識壁壘。</td><td>用AI強化護城河，不是建立護城河。AI轉型的起點是強化你現在最強的地方，讓它更難被追趕。</td></tr>
+    </table>
+  </div>
+  <!-- 四類型企業：灰色，補充說明 -->
+  <div class="db c8" style="margin-bottom:8px;padding:12px 14px"><div style="font-size:11px;color:var(--ink2);line-height:1.6">Bersin在2026年4月明確指出，大多數非科技業仍在整合系統、還沒有開始Agent旅程。微軟、Google等科技公司正在快速走Agentic方向，但製造業Tier2的現實是系統整合還沒完成。選擇版本B落地路徑，不是保守，是在正確的位置做正確速度的事。</div></div>
+  <div class="db c0" style="margin-bottom:8px"><div class="dt">四類型企業 AI 轉型策略差異</div></div>
+  <div style="overflow-x:auto">
+    <table style="min-width:600px;font-size:11px">
+      <tr><th>維度</th><th>護城河鞏固型<br><small>台積電・英偉達</small></th><th>效率競爭型<br><small>華碩・鴻海</small></th><th>資源受限型<br><small>一般中小型製造業</small></th><th>環境限制型</th></tr>
+      <tr><td><strong>核心動機</strong></td><td>進攻型。讓對手永遠追不上</td><td>防禦型加部分進攻型</td><td>以防禦為主，資源有限必須選擇</td><td>防禦為主，緊迫感相對低</td></tr>
+      <tr><td><strong>場景策略</strong></td><td>同時推進多個場景</td><td>ROI優先選場景</td><td>一次只選一到兩個</td><td>先做數位化補課</td></tr>
+      <tr><td><strong>節奏</strong></td><td>持續加速，直接規模化</td><td>試點驗證後再擴張</td><td>第一個規模化後才啟動第二個</td><td>比其他類型更慢</td></tr>
+      <tr><td><strong>最不應照抄的</strong></td><td>—</td><td>試點成功就立刻全公司推廣</td><td>同時推進多個場景・先建平台再找場景</td><td>在數位化基礎沒建立前直接跳進AI</td></tr>
+    </table>
+  </div>
+</div>
+<div class="pt">
+<div style="margin-bottom:24px"><div class="ptitle">外部參考與框架治理</div><div class="pdesc">外部有哪些參考座標可以幫助做更好的判斷；這個框架本身應該怎麼被維護和更新。</div></div>
+<h2>製造業特別觀察：隱性know-how的分叉</h2>
+<div class="card"><h4>已數位化的技術壁壘會快速消失</h4><p>已經被記錄下來、可以被系統化學習的技術知識，AI可以快速學習。如果你的競爭優勢建立在這類知識上，它的保鮮期正在縮短。</p></div>
+<div class="card"><h4>還在人腦子裡的know-how，短期反而安全，但有一次崩塌的風險</h4><p>從來沒有被系統化記錄的隱性知識，AI現在還學不到。但一旦有人把隱性知識數位化的方法跑通，整個產業壁壘會一次崩塌。台積電的策略是主動把自己的隱性知識系統化，讓競爭對手的追趕成本持續上升。</p></div>
+<div class="card"><h4>真正持久的壁壘只剩兩種</h4><p>第一，持續在演化的研發能力——差距是動態維持的，不是靜態的。第二，跟物理現實深度綁定的know-how——別人拿到知識也沒用，因為沒有複製的物理條件。</p></div>
+<h2>競爭情報收集框架</h2>
+<div class="card"><h4>找什麼：五類關鍵情報</h4><ul>
+<li><strong>客戶端AI動向：</strong>你的直接客戶正在導入哪些AI能力？他們的效率提升之後，對你的交期和品質要求下一輪往哪個方向變？</li>
+<li><strong>競爭對手的能力動向：</strong>競爭對手的人才招募方向是什麼——招什麼人代表他們在佈局什麼？</li>
+<li><strong>上游客戶的採購條件變化：</strong>有沒有開始要求供應商提供數據介面或軟體整合能力？</li>
+<li><strong>產業標準和法規動向：</strong>有沒有影響你的產品設計的新規格正在制定？</li>
+<li><strong>人才市場信號：</strong>競爭對手在招什麼人？人才招募方向是最真實的競爭佈局信號，比公開宣傳更準確。</li>
+</ul></div>
+<div class="notice"><strong>執行建議：</strong>每季度更新一次，指定專人負責，不是靠大家自願提供。把競爭情報更新納入每季度成效評估，讓它成為框架反推機制的輸入。</div>
+<h2>框架治理機制</h2>
+<div class="card"><h4>三個觸發條件</h4><ul>
+<li><strong>外部環境發生重大變化：</strong>產業技術突破讓原有場景假設過時、客戶要求發生根本性改變、新的重大競爭威脅出現。</li>
+<li><strong>內部執行發現框架邏輯有缺陷：</strong>某個板塊的設計在實際執行中反覆出問題，不是執行問題而是設計本身的問題。</li>
+<li><strong>成效評估的反推結果顯示框架假設需要調整：</strong>不只是場景選擇需要調整，而是框架的基本邏輯有問題。</li>
+</ul></div>
+<div class="card"><h4>誰來決定改不改</h4><p>AI轉型負責人有最終決策權。影響範圍超過一個板塊的改變，需要相關職能負責人共同確認，不能單方面修改。每次框架有實質性改動，需要記錄：改了什麼、為什麼改、什麼時候改、誰批准的。</p></div>
+</div>
+</div>
+
+
+<!-- T12 -->
+<div class="tp" id="t12">
+<div class="pd">
+  <!-- 上半部：兩個並排區塊 -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <!-- 左：11條重要觀念標題清單 -->
+    <div>
+      <div class="db c0" style="margin-bottom:8px"><div class="dt">重要觀念（11條）</div><div class="ds">老闆在進入任何板塊之前需要認同的思維前提</div></div>
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <div class="db c2" style="padding:9px 13px"><div style="font-size:11px;color:#712B13;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--coral);margin-right:6px">01</span>AI轉型是「10%算法，20%技術，70%人和組織改變」</div></div>
+        <div class="db c2" style="padding:9px 13px"><div style="font-size:11px;color:#712B13;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--coral);margin-right:6px">02</span>地基應該從公司的價值創造路徑出發，不是從現有組織盤點</div></div>
+        <div class="db c2" style="padding:9px 13px"><div style="font-size:11px;color:#712B13;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--coral);margin-right:6px">03</span>數據基礎是AI能做什麼的根本限制，不是技術</div></div>
+        <div class="db c2" style="padding:9px 13px"><div style="font-size:11px;color:#712B13;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--coral);margin-right:6px">04</span>AI治理框架是底線原則，絕大多數公司都是最後才補上</div></div>
+        <div class="db c2" style="padding:9px 13px"><div style="font-size:11px;color:#712B13;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--coral);margin-right:6px">05</span>試點後必須有過程驗證、結果驗證、可複製確認，才可以考慮規模化</div></div>
+        <div class="db c2" style="padding:9px 13px"><div style="font-size:11px;color:#712B13;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--coral);margin-right:6px">06</span>AI時代的組織設計：職能設計在前，組織設計在後</div></div>
+        <div class="db c2" style="padding:9px 13px"><div style="font-size:11px;color:#712B13;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--coral);margin-right:6px">07</span>工作流設計的底層邏輯是重新設計人機分工，不是把AI疊加到現有流程上</div></div>
+        <div class="db c2" style="padding:9px 13px"><div style="font-size:11px;color:#712B13;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--coral);margin-right:6px">08</span>在一年內會有人力過剩的狀況，公司應為三類人員設計轉型路徑</div></div>
+        <div class="db c2" style="padding:9px 13px"><div style="font-size:11px;color:#712B13;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--coral);margin-right:6px">09</span>AI推動不是總經理或IT的事，各職能與各層級在不同階段有不同的責任重點</div></div>
+        <div class="db c2" style="padding:9px 13px"><div style="font-size:11px;color:#712B13;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--coral);margin-right:6px">10</span>審核機制與反推機制很重要，絕大多數公司都是最後才補上</div></div>
+        <div class="db c2" style="padding:9px 13px"><div style="font-size:11px;color:#712B13;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--coral);margin-right:6px">11</span>每個AI場景需要明確三個機制：上線條件、切換時機、退場路徑</div></div>
+        <div class="db c2" style="padding:9px 13px"><div style="font-size:11px;color:#712B13;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--coral);margin-right:6px">12</span>現在市場上的績效框架評的是AI出現之前工作應該長什麼樣，AI介入後舊框架開始失準，動態績效是業界正在研究的重要課題</div></div>
+      </div>
+    </div>
+    <!-- 右：8條CEO推進事項標題清單 -->
+    <div>
+      <div class="db c5" style="margin-bottom:8px"><div class="dt">CEO重要推進事項（8條）</div><div class="ds">老闆需要親自推動的事，可以把執行分配出去，但推動必須在場</div></div>
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <div class="db c6" style="padding:9px 13px"><div style="font-size:11px;color:#085041;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--teal);margin-right:6px">01</span>親自定義並確認「地基」</div></div>
+        <div class="db c6" style="padding:9px 13px"><div style="font-size:11px;color:#085041;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--teal);margin-right:6px">02</span>確認第一個場景，並親自定下驗證標準與退場條件</div></div>
+        <div class="db c6" style="padding:9px 13px"><div style="font-size:11px;color:#085041;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--teal);margin-right:6px">03</span>推動明確每個場景的上線條件、切換時機、退場路徑</div></div>
+        <div class="db c6" style="padding:9px 13px"><div style="font-size:11px;color:#085041;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--teal);margin-right:6px">04</span>推動建立AI治理的底線原則</div></div>
+        <div class="db c6" style="padding:9px 13px"><div style="font-size:11px;color:#085041;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--teal);margin-right:6px">05</span>推動職能轉型定義</div></div>
+        <div class="db c6" style="padding:9px 13px"><div style="font-size:11px;color:#085041;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--teal);margin-right:6px">06</span>推動人才策略與轉型路徑的明確化</div></div>
+        <div class="db c6" style="padding:9px 13px"><div style="font-size:11px;color:#085041;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--teal);margin-right:6px">07</span>每季度親自確認方向，必要時授權反推</div></div>
+        <div class="db c6" style="padding:9px 13px"><div style="font-size:11px;color:#085041;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--teal);margin-right:6px">08</span>推動建立各職能與各層級在各階段的責任分工</div></div>
+        <div class="db c6" style="padding:9px 13px"><div style="font-size:11px;color:#085041;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--teal);margin-right:6px">09</span>在第一個場景規模化完成後，啟動動態績效框架的設計討論</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="pt">
+  <div style="margin-bottom:24px"><div class="ptitle">Takeout</div><div class="pdesc">看完11個頁籤之後的總結。11條重要觀念是思維前提，8條推進事項是行動清單。</div></div>
+
+  <h2>重要觀念（11條）</h2>
+  <p style="font-size:12px;color:var(--ink3);margin-bottom:20px">這11條觀念，是整個框架的思維基礎。每一條背後都有對應的框架板塊，老闆看完前11個頁籤之後再看這裡，每一條都有具體內容支撐。</p>
+
+  <div class="card">
+    <h4>01 · AI轉型是「10%算法，20%技術，70%人和組織改變」</h4>
+    <p>場景與工具選對了但組織沒有跟著改變，成效也會打折。真正決定成敗的是人和組織能不能跟著改變。BCG、McKinsey、Deloitte三家研究機構交叉確認的結論。</p>
+  </div>
+  <div class="card">
+    <h4>02 · 地基應該從公司的價值創造路徑出發，不是從現有組織盤點</h4>
+    <p>用現有組織結構和崗位職責來定義AI場景，方向從起點就會失真。正確的問法是：我們現在靠什麼贏？這個優勢的關鍵環節是什麼？三年後想靠什麼贏？</p>
+  </div>
+  <div class="card">
+    <h4>03 · 數據基礎（正確性・完整性・可用性・可分析性）是AI能做什麼的根本限制，不是技術</h4>
+    <p>再好的AI工具，沒有足夠正確的數據就跑不起來。而且數據錯誤，AI會大規模忠實地執行錯誤，影響比人為失誤更大、更難發現。數據評估必須在場景選擇之前完成。</p>
+  </div>
+  <div class="card">
+    <h4>04 · AI治理框架是底線原則，絕大多數公司都是最後才補上</h4>
+    <p>底線原則必須在啟動第一個場景之前就定清楚——什麼不能做、什麼不能用、不同狀況誰有最終決策權、出了問題大方向怎麼處理。等AI場景都上線了才開始想治理，是最常見的失敗原因之一。</p>
+  </div>
+  <div class="card">
+    <h4>05 · 試點後必須有過程驗證、結果驗證、可複製確認，才可以考慮規模化</h4>
+    <p><strong>過程驗證：</strong>產出是否照預期跑、大家是否有在使用。<strong>結果驗證：</strong>成效指標有沒有達到試點前定好的目標數字。<strong>可複製確認：</strong>成功的條件有沒有辦法在其他部門複製，不是靠特殊條件才成功的。三個缺一個，走入規模化都有很大風險。</p>
+  </div>
+  <div class="card">
+    <h4>06 · AI時代的組織設計：職能設計在前，組織設計在後</h4>
+    <p>必須先知道每個職能在AI時代的樣子，才能設計組織結構。沒有職能終態假設，組織設計只是在優化舊的結構。而且組織設計需要真實的試點數據，不能在試點之前做。</p>
+  </div>
+  <div class="card">
+    <h4>07 · 工作流設計的底層邏輯是重新設計人機分工，不是把AI疊加到現有流程上</h4>
+    <p>工具上線了但工作方式沒有改變，AI只是在做原來人工做的同樣工作，效益遠低於預期。正確的做法是從工作流的底層邏輯重新設計：什麼由AI執行、什麼由AI建議人審、什麼由人決策。</p>
+  </div>
+  <div class="card">
+    <h4>08 · 在一年內會有人力過剩的狀況，公司應為三類人員設計轉型路徑</h4>
+    <p>三類人員：可以轉型的人（設計培訓路徑）、邊界不清楚的人（先讓他們參與試點再決定）、職位邏輯改變的人（直接誠實的溝通，不要拖延）。等人力過剩了才臨時決定，三類人都會出問題。</p>
+    <p style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">需要補充的是：人力過剩不是轉型失敗，而是轉型成功的樣子。比如：Bersin預測HR團隊將縮小30-40%，但剩下的人技能更深、價值更高。Stanford 2026 AI Index也確認，資深崗位的需求反而在增加，被衝擊的是初級崗位。重組後的組織不是人更少更弱，而是人更少更強。</p>
+    <p style="margin-top:8px">Stanford的數據還有一個值得注意的細節——AI帶來的生產力提升在結構化、可量測的工作中最大（客服提升14-15%、軟體開發提升26%），但這些正是最容易被取代的工作類型。提升效率和被取代，是同一件事的兩個面向。</p>
+    <p style="margin-top:8px">AI讓某個職能更強，不一定導致這個職能的人減少，反而可能因為創造更多需求而增加。重組後的組織長什麼樣，取決於能不能用更少的人服務更大的需求。</p>
+  </div>
+  <div class="card">
+    <h4>09 · AI推動不是總經理或IT的事，各職能與各層級在不同階段有不同的責任重點</h4>
+    <p>沒有人可以缺席，但每個人的介入時機不同。缺少任何一個職能的參與，框架就會在那個環節斷掉。老闆負責地基和最終決策、IT負責數據基礎和系統整合、HR負責職能評估和人員轉型、各職能主管負責工作流梳理和試點執行、財務負責ROI驗證公式。</p>
+  </div>
+  <div class="card">
+    <h4>10 · 審核機制與反推機制很重要，絕大多數公司都是最後才補上</h4>
+    <p>如果沒有定期審核AI的輸出品質和邏輯是否仍然正確，偏差會慢慢累積直到造成嚴重問題。反推機制讓框架持續有效——每季度問一個問題：我們走的方向還對嗎？成效評估的結果有沒有觸發需要重新校準的信號？</p>
+  </div>
+  <div class="card">
+    <h4>11 · 每個AI場景需要明確三個機制：上線條件、切換時機、退場路徑</h4>
+    <p><strong>上線條件：</strong>什麼情況下這個場景可以從試點轉為正式上線？<strong>切換時機：</strong>什麼時候舊做法正式退場、新做法成為唯一標準？新舊並行太久，成本加倍，員工也會困惑。<strong>退場路徑：</strong>如果上線後發現問題，退回舊做法的條件和流程是什麼？沒有退場路徑，出了問題沒有人敢承認，資源會繼續投入一個不該繼續的場景。</p>
+  </div>
+  <div class="card">
+    <h4>12 · 現在市場上的績效框架評的是AI出現之前工作應該長什麼樣</h4>
+    <p>AI介入之後，凡是配合改變的人，舊框架就開始失準——不是懲罰，而是框架跟不上現實。動態績效是業界正在研究的課題，這是一個重要議題，但現在還沒有太多參考案例可展開說明。</p>
+    <p style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">Deloitte在2026年宣布全面更換美國18萬名員工的職稱，原因是現有職稱架構是為傳統工作模式設計的，已經失準。AI出現之後，現有職稱和職位設計描述的是一個不再存在的工作樣貌。Deloitte的結論和框架觀念十二完全一致：職位、技能和職涯路徑應該在近年會被重塑，而不只是調整。</p>
+  </div>
+
+  <h2>CEO重要推進事項（8條）</h2>
+  <p style="font-size:12px;color:var(--ink3);margin-bottom:20px">這8條推進事項，是老闆在框架推進過程中必須親自推動的事。可以把執行分配出去，但推動這件事老闆必須在場、必須表態、必須用他的權限打通阻力。</p>
+
+  <div class="card">
+    <h4>01 · 親自定義並確認「地基」</h4>
+    <p>回答四個問題：我們現在靠什麼贏？關鍵環節是什麼？脆弱點在哪裡？三年後想靠什麼贏？這四個問題只有老闆能回答，委派出去的答案不算。輸出要白紙黑字，讓整個團隊對齊。</p>
+  </div>
+  <div class="card">
+    <h4>02 · 確認第一個場景，並親自定下驗證標準與退場條件</h4>
+    <p>選出第一個場景後，老闆親自確認三件事：成效指標的目標數字、什麼情況下可以規模化、什麼情況下停止試點。沒有老闆確認的標準，評估結果容易被迴避，退場決策沒有人敢做。</p>
+  </div>
+  <div class="card">
+    <h4>03 · 推動明確每個場景的上線條件、切換時機、退場路徑</h4>
+    <p>這件事老闆可以分配給AI轉型負責人執行，但老闆需要推動它發生，並且在每個場景的關鍵切換點做最終確認。新舊做法的切換如果沒有老闆拍板，執行層會拖延，新舊並行的成本會無限累積。</p>
+  </div>
+  <div class="card">
+    <h4>04 · 推動建立AI治理的底線原則</h4>
+    <p>老闆可以把執行分配給IT負責人，但底線原則的方向——什麼絕對不能做、出了問題誰負責——只有老闆能定。這不是技術問題，是公司立場問題。沒有老闆的授權，底線原則沒有執行力。</p>
+  </div>
+  <div class="card">
+    <h4>05 · 推動職能轉型定義</h4>
+    <p>在試點規模化後，老闆需要推動各職能主管回答：這個職能在AI時代的終態是什麼？現在的人員結構和這個終態的差距在哪裡？這個討論沒有老闆推動，職能主管會迴避，組織設計就沒有依據。</p>
+  </div>
+  <div class="card">
+    <h4>06 · 推動人才策略與轉型路徑的明確化</h4>
+    <p>老闆需要推動兩件事同時發生：稀缺人才的佈局（創作者、設規則的人、跨域判斷者），以及三類人員的轉型路徑設計。這兩件事如果只交給HR做，沒有老闆的資源和決策支撐，HR沒有辦法推動職能主管配合。</p>
+  </div>
+  <div class="card">
+    <h4>07 · 每季度親自確認方向，必要時授權反推</h4>
+    <p>不是看執行報告，而是回答一個問題：我們走的方向還對嗎？成效數字有沒有達到預期、外部競爭情報有沒有需要調整優先順序的信號、框架的假設有沒有需要更新的地方。這個判斷只有老闆能做，AI轉型負責人準備材料，老闆決定要不要觸發反推。</p>
+  </div>
+  <div class="card">
+    <h4>08 · 推動建立各職能與各層級在各階段的責任分工</h4>
+    <p>AI轉型不是總經理或IT的事，每個職能在不同階段有不同的責任重點。老闆需要推動這個分工被明確定義——誰在什麼階段負責什麼、缺少哪個職能的參與框架就會在哪裡斷掉。這件事老闆可以交給AI轉型負責人和HR負責人設計，但需要老闆確認和背書，否則各職能主管沒有動力配合。</p>
+  </div>
+  <div class="card">
+    <h4>09 · 在第一個場景規模化完成後，啟動動態績效框架的設計討論</h4>
+    <p>有了真實的試點數據，才知道工作性質實際怎麼改變了，才能設計有依據的新指標。在試點之前設計，只是在猜測。動態績效框架的設計是一個複雜的議題，目前業界沒有成熟的參考框架，需要老闆和HR負責人共同主導，不能只交給HR執行。</p>
+  </div>
+
+  <h2>動態績效設計：四個業界公認的難點</h2>
+  <p style="font-size:12px;color:var(--ink3);margin-bottom:20px">這四個難點說明為什麼動態績效框架很難設計，也說明為什麼現在業界還沒有成熟的解法。老闆在推動績效框架設計時，需要提前知道這些陷阱。</p>
+  <div class="card" style="border-left:3px solid var(--amber);background:var(--amber-l)">
+    <h4 style="color:var(--amber)">難點一：貢獻歸屬問題</h4>
+    <p><strong>核心問題：</strong>這個成果是人的還是AI的？</p>
+    <p><strong>為什麼難：</strong>AI產出了初稿，人做了修改，最終結果很好。沒有任何客觀方法可以拆分這個成果有多少是人的貢獻、多少是AI的貢獻。而且研究發現，人在結果好的時候傾向於把功勞分給AI，結果不好的時候傾向於把責任攬到自己身上——這個自我保護偏差讓績效評估很難客觀。</p>
+  </div>
+  <div class="card" style="border-left:3px solid var(--amber);background:var(--amber-l)">
+    <h4 style="color:var(--amber)">難點二：動態性問題</h4>
+    <p><strong>核心問題：</strong>AI能力在進化，指標怎麼跟上？</p>
+    <p><strong>為什麼難：</strong>今天設計的績效指標，三個月後AI能力升級了，這個指標可能就不適用了。比如今天評「員工有沒有能力識別AI的錯誤」，三個月後AI的錯誤率從5%降到0.5%，這個指標還有意義嗎？靜態設計的績效框架，在一個持續進化的人機協作環境裡，很快就會失準。</p>
+  </div>
+  <div class="card" style="border-left:3px solid var(--amber);background:var(--amber-l)">
+    <h4 style="color:var(--amber)">難點三：互補性問題</h4>
+    <p><strong>核心問題：</strong>人機組合有沒有超過各自能力的總和？</p>
+    <p><strong>為什麼難：</strong>理論上，人機協作應該產生「一加一大於二」的效果。但研究發現，這種互補性績效在實際情況中很少被觀察到。現在大多數績效框架評估的是「人有沒有用AI」，但真正應該評估的是「人和AI的組合有沒有產出超過兩者個別能力的結果」。這個問題在實務上幾乎無法設計成可操作的指標。</p>
+  </div>
+  <div class="card" style="border-left:3px solid var(--amber);background:var(--amber-l)">
+    <h4 style="color:var(--amber)">難點四：信任校準問題</h4>
+    <p><strong>核心問題：</strong>員工有沒有在對的時候信任AI、對的時候質疑AI？</p>
+    <p><strong>為什麼難：</strong>信任過度的員工——AI說什麼就做什麼，不做任何批判性判斷，當AI出錯時完全沒有識別能力，風險很高。信任不足的員工——AI給出建議之後還是自己做，效益很低。正確的績效設計應該獎勵「校準性信任」，但這個能力目前沒有任何好的量化方式。</p>
+  </div>
+</div>
+</div>
+
+</main>
+<script>
+function st(id,btn){
+  document.querySelectorAll('.tp').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tb').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
