@@ -106,6 +106,259 @@ tr:hover td{background:var(--paper2)}
 .lgi{display:flex;align-items:center;gap:5px}
 .lgd{width:9px;height:9px;border-radius:50%}
 .sp{height:8px}
+
+/* ═══════════════════════════════
+   響應式設計 (RWD) - 手機版
+═══════════════════════════════ */
+
+@media screen and (max-width: 768px) {
+
+  /* header調整 */
+  .header { padding: 0 12px !important; height: 44px !important; }
+  :root { --header: 44px !important; --sidebar: 0px !important; }
+
+  /* sidebar從fixed側欄變成sticky頂部選單 */
+  .sidebar {
+    position: fixed !important;
+    top: var(--header) !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow-y: visible !important;
+    overflow-x: hidden !important;
+    padding: 0 !important;
+    border-right: none !important;
+    border-bottom: 1px solid rgba(255,255,255,.15) !important;
+    z-index: 90 !important;
+  }
+
+  /* 分組標籤隱藏 */
+  .sidebar .sg { display: none !important; }
+
+  /* scroll wrapper */
+  .tab-scroll-wrap {
+    display: flex !important;
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 6px 8px !important;
+    gap: 4px !important;
+    scrollbar-width: none !important;
+  }
+  .tab-scroll-wrap::-webkit-scrollbar { display: none !important; }
+
+  /* 按鈕樣式 */
+  .tb {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    width: auto !important;
+    padding: 5px 10px !important;
+    font-size: 11px !important;
+    border-radius: 14px !important;
+    border-left: none !important;
+    text-align: center !important;
+  }
+  .tb.active {
+    border-left: none !important;
+    background: var(--coral) !important;
+    color: #fff !important;
+  }
+  .tb .tn { display: none !important; }
+
+  /* 內容區 - 調整上邊距避免被sidebar遮住 */
+  .content {
+    margin-left: 0 !important;
+    margin-top: calc(var(--header) + 44px) !important;
+  }
+
+  /* pd和pt內距 */
+  .pd { padding: 12px 12px 16px !important; }
+  .pt { padding: 16px 12px 24px !important; }
+
+  /* 多欄變單欄 */
+  .pd div[style*="grid-template-columns"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* flex橫排變直排（流程圖等）*/
+  .pd > div[style*="display:flex"][style*="gap"],
+  .pd div[class*="dr"] {
+    flex-direction: column !important;
+  }
+
+  /* 流程箭頭隱藏 */
+  .pd [style*="font-size:14px"][style*="›"] { display: none !important; }
+
+  /* 表格可橫向捲動 */
+  table { min-width: 500px !important; }
+  .pd div[style*="overflow-x:auto"] {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  /* 字體 */
+  .ptitle { font-size: 20px !important; }
+  .pdesc { font-size: 12px !important; }
+  .dt { font-size: 12px !important; }
+  .ds { font-size: 10px !important; }
+  h2 { font-size: 15px !important; }
+  h4 { font-size: 13px !important; }
+  p, li { font-size: 12px !important; line-height: 1.7 !important; }
+  .card { padding: 12px !important; }
+  .notice { padding: 10px 12px !important; }
+
+  /* 統計大數字 */
+  div[style*="font-size:28px"] { font-size: 20px !important; }
+
+  /* out卡片 */
+  .outs { flex-direction: column !important; }
+}
+
+@media screen and (max-width: 375px) {
+  .pt { padding: 12px 10px !important; }
+  .ptitle { font-size: 18px !important; }
+}
+
+/* 手機版 viewport */
+@media screen and (max-width: 768px) {
+
+  /* 整體佈局：垂直堆疊 */
+  body { flex-direction: column; overflow-x: hidden; }
+
+  /* sidebar 變成頂部橫向選單 */
+  nav.sidebar {
+    width: 100% !important;
+    height: auto !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 100 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 0 !important;
+    overflow-y: visible !important;
+    overflow-x: auto !important;
+    border-right: none !important;
+    border-bottom: 1px solid rgba(255,255,255,.15) !important;
+  }
+
+  /* 標題列 */
+  nav.sidebar .brand {
+    padding: 10px 16px !important;
+    font-size: 13px !important;
+    border-bottom: 1px solid rgba(255,255,255,.1) !important;
+  }
+
+  /* 分組標籤橫向排列 */
+  nav.sidebar .sg {
+    display: none !important;
+  }
+
+  /* 頁籤按鈕橫向捲動 */
+  .tab-scroll-wrap {
+    display: flex !important;
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 6px 8px !important;
+    gap: 6px !important;
+    scrollbar-width: none !important;
+  }
+  .tab-scroll-wrap::-webkit-scrollbar { display: none !important; }
+
+  button.tb {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    padding: 6px 12px !important;
+    font-size: 11px !important;
+    border-radius: 20px !important;
+    min-width: auto !important;
+    width: auto !important;
+    height: auto !important;
+    border-left: none !important;
+    border-bottom: 2px solid transparent !important;
+  }
+
+  button.tb.active {
+    border-left: none !important;
+    border-bottom: 2px solid var(--coral) !important;
+    background: rgba(255,255,255,.08) !important;
+  }
+
+  button.tb .tn {
+    display: none !important;
+  }
+
+  /* 內容區 */
+  main.content {
+    margin-left: 0 !important;
+    width: 100% !important;
+    min-height: calc(100vh - 120px) !important;
+  }
+
+  /* 頁籤內容 */
+  .tp { padding: 0 !important; }
+  .pd { padding: 12px !important; }
+  .pt { padding: 16px 12px !important; }
+
+  /* 多欄格線變單欄 */
+  .pd [style*="grid-template-columns:repeat(2"],
+  .pd [style*="grid-template-columns:repeat(3"],
+  .pd [style*="grid-template-columns:repeat(4"],
+  .pd [style*="grid-template-columns:repeat(5"],
+  .pd [style*="grid-template-columns:1fr 1fr"],
+  .pd [style*="grid-template-columns:1fr 1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* 流程圖橫向排列變垂直 */
+  .pd [style*="display:flex"][style*="gap"] {
+    flex-direction: column !important;
+  }
+
+  /* 表格橫向捲動 */
+  .pd [style*="overflow-x:auto"] {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  /* 字體調整 */
+  .dt { font-size: 13px !important; }
+  .ds { font-size: 11px !important; }
+  .ptitle { font-size: 22px !important; }
+  h2 { font-size: 16px !important; }
+  h4 { font-size: 14px !important; }
+  p { font-size: 13px !important; line-height: 1.7 !important; }
+
+  /* 統計數字大卡片 */
+  .pd [style*="font-size:28px"] { font-size: 22px !important; }
+
+  /* 卡片padding調整 */
+  .card { padding: 14px !important; margin-bottom: 12px !important; }
+  .notice { padding: 12px !important; margin-bottom: 12px !important; }
+  .db { padding: 10px 12px !important; margin-bottom: 6px !important; }
+
+  /* 頁籤12圖示區兩欄變單欄 */
+  #t12 .pd [style*="grid-template-columns:1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* out卡片 */
+  .outs { flex-direction: column !important; }
+  .out { min-width: auto !important; }
+
+  /* 表格字體 */
+  table { font-size: 11px !important; }
+  th, td { padding: 6px 8px !important; }
+}
+
+/* 超小螢幕 (375px以下) */
+@media screen and (max-width: 375px) {
+  .pt { padding: 12px 10px !important; }
+  .ptitle { font-size: 20px !important; }
+  p { font-size: 12px !important; }
+}
 </style>
 </head>
 <body>
@@ -115,6 +368,8 @@ tr:hover td{background:var(--paper2)}
 </header>
 
 <nav class="sidebar">
+  <div class="brand">AI 轉型運營框架<span class="ver">v2.0 · 2026</span></div>
+  <div class="tab-scroll-wrap">
   <div class="sg">入口</div>
   <button class="tb active" onclick="st('t1',this)"><span class="tn">01</span>框架入口</button>
   <button class="tb" onclick="st('t2',this)"><span class="tn">02</span>為什麼現在要動</button>
@@ -132,6 +387,7 @@ tr:hover td{background:var(--paper2)}
   <button class="tb" onclick="st('t11',this)"><span class="tn">11</span>外部參考與框架治理</button>
   <div class="sg">總結</div>
   <button class="tb" onclick="st('t12',this)"><span class="tn">12</span>Takeout</button>
+  </div>
 </nav>
 
 <main class="content">
@@ -217,12 +473,11 @@ tr:hover td{background:var(--paper2)}
     <div class="db c1" style="text-align:center"><div style="font-size:28px;font-weight:700;font-family:'IBM Plex Mono',monospace;margin-bottom:4px">88%</div><div class="ds">企業在至少一個功能中使用AI<br><span style="opacity:.7;font-size:9px">去年78%｜McKinsey 2025</span></div></div>
     <div class="db c1" style="text-align:center"><div style="font-size:28px;font-weight:700;font-family:'IBM Plex Mono',monospace;margin-bottom:4px">5%</div><div class="ds">組織真正獲得超過5% EBIT效益<br><span style="opacity:.7;font-size:9px">其餘都還在試點｜BCG 2026</span></div></div>
     <div class="db c1" style="text-align:center"><div style="font-size:28px;font-weight:700;font-family:'IBM Plex Mono',monospace;margin-bottom:4px">70%</div><div class="ds">AI轉型價值來自人和組織改變<br><span style="opacity:.7;font-size:9px">10%算法・20%技術｜BCG 2026</span></div></div>
-    <!-- 警示數據：琥珀色 -->
     <div class="db c4" style="text-align:center"><div style="font-size:28px;font-weight:700;font-family:'IBM Plex Mono',monospace;margin-bottom:4px">56%</div><div class="ds">CEO說AI沒帶來成本降低或收入提升<br><span style="font-size:9px">PwC 2026 CEO Survey</span></div></div>
     <div class="db c4" style="text-align:center"><div style="font-size:28px;font-weight:700;font-family:'IBM Plex Mono',monospace;margin-bottom:4px">12%</div><div class="ds">CEO同時達到降本和增收<br><span style="font-size:9px">PwC稱為「先鋒企業」</span></div></div>
     <div class="db c4" style="text-align:center"><div style="font-size:28px;font-weight:700;font-family:'IBM Plex Mono',monospace;margin-bottom:4px">+4pp</div><div class="ds">有廣泛AI應用的公司利潤率優勢<br><span style="font-size:9px">PwC 2026</span></div></div>
   </div>
-  <!-- Stanford + IBM 洞見卡片 -->
+  <!-- 外部洞見卡片 -->
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
     <div class="db c4" style="padding:12px 14px">
       <div style="font-size:9px;font-weight:700;color:var(--amber);margin-bottom:4px">Stanford 2026 AI Index</div>
@@ -230,21 +485,18 @@ tr:hover td{background:var(--paper2)}
     </div>
     <div class="db c2" style="padding:12px 14px">
       <div style="font-size:9px;font-weight:700;color:var(--coral);margin-bottom:4px">IBM CEO研究</div>
-      <div style="font-size:11px;color:#712B13;line-height:1.5">只有25%的AI計畫達到預期ROI，只有16%在企業範圍內成功規模化。失敗的原因不是工具不好，是地基沒有做好、工作流沒有重新設計、試點沒有驗證就規模化。這個數字說明為什麼框架的每一個步驟都不能跳過。</div>
+      <div style="font-size:11px;color:#712B13;line-height:1.5">只有25%的AI計畫達到預期ROI，只有16%在企業範圍內成功規模化。失敗的原因不是工具不好，是地基沒有做好、工作流沒有重新設計、試點沒有驗證就規模化。</div>
+    </div>
+    <div class="db c2" style="padding:12px 14px">
+      <div style="font-size:9px;font-weight:700;color:var(--coral);margin-bottom:4px">Meta 2026年4月23日</div>
+      <div style="font-size:11px;color:#712B13;line-height:1.5">Meta宣布裁員10%約8000人，同時取消6000個招募職位，理由是為AI投資輸血。人力過剩是AI轉型成功的樣子，不是失敗的樣子——這不是預測，是今天發生的事。</div>
+    </div>
+    <div class="db c6" style="padding:12px 14px">
+      <div style="font-size:9px;font-weight:700;color:var(--teal);margin-bottom:4px">漢諾威工博會 2026</div>
+      <div style="font-size:11px;color:#085041;line-height:1.5">全球最大工業展覽會2026聚焦製造業AI，Rockwell Automation展示工程師用自然語言與AI互動直接建立和驗證工廠模型，從「硬體部署前無法完整測試」走向「部署前就完成完整驗證」，大幅縮短工程週期。製造業AI轉型不是遙遠的趨勢，是現在進行式。</div>
     </div>
   </div>
   <!-- 五個失敗模式：琥珀色，風險警示 -->
-  <!-- Stanford + IBM 洞見卡片 -->
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
-    <div class="db c4" style="padding:12px 14px">
-      <div style="font-size:9px;font-weight:700;color:var(--amber);margin-bottom:4px">Stanford 2026 AI Index</div>
-      <div style="font-size:11px;color:#412402;line-height:1.5">企業預計裁員最高的領域依序是服務運營、供應鏈、軟體工程。衝擊目前集中在招募管道和初級崗位，AI Agent在業務部門的實際部署仍在個位數——現在看到的只是開始，Agent大規模部署後才是真正的衝擊。</div>
-    </div>
-    <div class="db c2" style="padding:12px 14px">
-      <div style="font-size:9px;font-weight:700;color:var(--coral);margin-bottom:4px">IBM CEO研究</div>
-      <div style="font-size:11px;color:#712B13;line-height:1.5">只有25%的AI計畫達到預期ROI，只有16%在企業範圍內成功規模化。失敗的原因不是工具不好，是地基沒有做好、工作流沒有重新設計、試點沒有驗證就規模化。這個數字說明為什麼框架的每一個步驟都不能跳過。</div>
-    </div>
-  </div>
   <div class="db c0" style="margin-bottom:8px"><div class="dt">五個真實的失敗模式（BCG / Deloitte / McKinsey 交叉確認）</div></div>
   <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">
     <div class="db c4" style="padding:10px 12px"><div style="font-size:10px;font-weight:700;color:var(--amber);margin-bottom:4px">模式一</div><div style="font-size:11px;color:#412402;line-height:1.4">為了AI而AI沒有業務目標</div></div>
@@ -576,6 +828,8 @@ tr:hover td{background:var(--paper2)}
 </div>
 <div class="pt">
 <div style="margin-bottom:24px"><div class="ptitle">場景選擇與工作流設計</div><div class="pdesc">在所有可能的AI場景裡，現在應該先做哪一個？選定之後，這個場景的人機分工應該怎麼設計？</div></div>
+<div class="notice" style="border-left:3px solid var(--blue);background:var(--blue-l);margin-bottom:16px"><strong style="color:var(--blue)">OpenAI Workspace Agents 2026確認的交接點設計邏輯</strong><br>OpenAI於2026年4月22日發布ChatGPT Workspace Agents，agents在需要人類審批的地方自動暫停等待確認，確認後繼續執行。這和框架工作流設計的「交接點設計」邏輯完全一致——AI在什麼條件下升級給人，是工作流設計最關鍵的一環。</div>
+<div class="notice" style="border-left:3px solid var(--blue);background:var(--blue-l);margin-bottom:16px"><strong style="color:var(--blue)">OpenAI Workspace Agents 2026確認的交接點設計邏輯</strong><br>OpenAI於2026年4月22日發布ChatGPT Workspace Agents，agents在需要人類審批的地方自動暫停等待確認，確認後繼續執行。這和框架工作流設計的「交接點設計」邏輯完全一致——AI在什麼條件下升級給人，是工作流設計最關鍵的一環。</div>
 <h2>工作流設計的三個設計維度</h2>
 <p>七個步驟提供的是流程，三個設計維度提供的是判斷邏輯。每個步驟的決策，都需要用這三個維度來思考。</p>
 <div class="card"><h4>維度一：場景性質決定分工模式</h4><p>核心判斷是：這個步驟的工作，有沒有辦法被規則化？能被寫成SOP的，AI就能主導。寫不成SOP的，說明這個節點有隱性判斷，需要人主導或人機協作。要注意：很多人以為自己在做判斷，其實只是在執行有規則的流程。這個差別，決定了這個節點真正的分工模式。</p></div>
@@ -588,6 +842,7 @@ tr:hover td{background:var(--paper2)}
 <div class="card"><h4>步驟三：AI衝擊評估</h4><p>這個節點在AI時代會不會被影響？有沒有明確規則加固定要求？如果有，風險最高。同時用維度二（風險等級）來判斷即使AI可以做，人是否仍然需要介入。</p></div>
 <div class="card"><h4>步驟四：分工重新設計</h4><p>根據維度一（場景性質）和維度二（風險等級），決定每個節點的分工模式。四種類型：AI直接執行、AI建議人審、人決策AI輔助、人決策AI提供資訊。</p></div>
 <div class="card"><h4>步驟五：交接點設計（最關鍵）</h4><p>用維度三的框架設計每個交接點：AI在什麼條件下升級給人、人完成判斷後怎麼回傳給AI、交接的資訊格式是什麼。</p></div>
+<div class="notice" style="border-left:3px solid var(--blue);background:var(--blue-l);margin-bottom:16px"><strong style="color:var(--blue)">OpenAI Workspace Agents（2026年4月22日）驗證交接點設計邏輯</strong><br>OpenAI發布ChatGPT Workspace Agents，agents在需要人類審批的地方自動暫停等待確認，確認後繼續執行。這和框架的交接點設計邏輯完全一致——AI在什麼條件下升級給人、人確認後怎麼回傳，是工作流設計最關鍵的一環。OpenAI用上市產品確認了這個設計原則。</div>
 <div class="card"><h4>步驟六：驗收標準設計</h4><p>在試點啟動之前，就定清楚什麼叫做這個場景成功。不是「效率提升」，而是「這個流程的處理時間從X天降到Y天」。無法在事前定義具體標準的投資，通常是目標本身不清楚。</p></div>
 <div class="card"><h4>步驟七：迭代機制</h4><p>工作流上線之後不是終點。AI工具在進化、業務在變、組織在變，需要定期回頭檢視和調整。誰負責收集反饋、多久做一次設計回顧。</p></div>
 <div class="cacc"><p><strong>資源受限型原則：</strong>不選戰略意義最高的場景，選現在最可行的場景。一次只選一個，完成規模化後才啟動下一個。同時推進多個場景是資源受限型企業最常見的失敗模式。</p></div>
@@ -719,6 +974,16 @@ tr:hover td{background:var(--paper2)}
 </div>
 <div class="pt">
 <div style="margin-bottom:24px"><div class="ptitle">組織設計與人才策略</div><div class="pdesc">AI轉型最終會改變組織的樣子——哪些職能需要擴大、哪些需要縮減、哪些需要根本重新定義。</div></div>
+<h2>組織設計：四個步驟</h2>
+<div class="card"><h4>步驟一：定義職能終態假設</h4><p>問一個問題：如果AI把這個職能裡所有可以自動化的東西都做了，剩下什麼？那個剩下的東西，才是這個職能未來存在的真正理由。需要三種人坐在一起才能定出來：懂這個職能的人、懂AI能力邊界的人、懂公司方向的人。沒有終態假設，組織設計只是在優化舊的結構。</p></div>
+<div class="card"><h4>步驟二：盤點差距</h4><p>現在的結構、人、工作方式跟終態相比，差距在哪裡？三個層次：人員數量（多了還是少了）、能力（現有人員有沒有終態需要的能力）、結構（現有的匯報關係和協作方式對不對）。盤點完才知道過渡路徑需要多長、代價多高。</p></div>
+<div class="card"><h4>步驟三：設計過渡路徑（管理三個風險）</h4><p>從現在走到終態，節奏是什麼？誰先動誰後動？三個過渡期風險必須管理：雙軌並行成本（新舊流程同時跑，需要設定舊流程的退場時間點）、人的不確定感（提前溝通安置路徑，避免最有能力的人先離開）、無人負責過渡設計（必須指定一個人專門負責「從現在走到未來」這件事）。</p></div>
+<div class="card"><h4>步驟四：設計新組織結構</h4><p>幾層、什麼角色、怎麼協作、跟AI怎麼分工。從終態反推，不是從現有部門出發調整。設計新結構的時候，同時要回答：這個結構裡哪些工作由AI執行、哪些由人決策、交接點怎麼設計。組織結構的設計必須和工作流設計同步進行，不能先設計組織再想工作流。</p></div>
+<h2>組織設計：四個步驟</h2>
+<div class="card"><h4>步驟一：定義職能終態假設</h4><p>問一個問題：如果AI把這個職能裡所有可以自動化的東西都做了，剩下什麼？那個剩下的東西，才是這個職能未來存在的真正理由。需要三種人坐在一起才能定出來：懂這個職能的人、懂AI能力邊界的人、懂公司方向的人。沒有終態假設，組織設計只是在優化舊的結構。</p></div>
+<div class="card"><h4>步驟二：盤點差距</h4><p>現在的結構、人、工作方式跟終態相比，差距在哪裡？三個層次：人員數量（多了還是少了）、能力（現有人員有沒有終態需要的能力）、結構（現有的匯報關係和協作方式對不對）。盤點完才知道過渡路徑需要多長、代價多高。</p></div>
+<div class="card"><h4>步驟三：設計過渡路徑（管理三個風險）</h4><p>從現在走到終態，節奏是什麼？誰先動誰後動？三個過渡期風險必須管理：雙軌並行成本（新舊流程同時跑，需要設定舊流程的退場時間點）、人的不確定感（提前溝通安置路徑，避免最有能力的人先離開）、無人負責過渡設計（必須指定一個人專門負責「從現在走到未來」這件事）。</p></div>
+<div class="card"><h4>步驟四：設計新組織結構</h4><p>幾層、什麼角色、怎麼協作、跟AI怎麼分工。從終態反推，不是從現有部門出發調整。設計新結構的時候，同時要回答：這個結構裡哪些工作由AI執行、哪些由人決策、交接點怎麼設計。組織結構的設計必須和工作流設計同步進行，不能先設計組織再想工作流。</p></div>
 <h2>人才策略七個步驟</h2>
 <div class="notice" style="border-left:3px solid var(--ink);background:var(--paper2);margin-bottom:16px"><strong>NVIDIA的組織設計方向</strong><br>NVIDIA目標是75,000名員工加上750萬個agents共同工作——每位員工平均管理100個AI agents。AI時代的組織設計邏輯不再是「一個人做一件工作」，而是「一個人管理多個AI完成多件工作」。終態假設的設計方向：不是問這個職能需要多少人，而是問這個職能的人需要管理哪些AI。</div>
 <div class="card"><h4>步驟一：需要什麼人</h4><p>依據組織設計方向和AI衝擊評估結果來回答，不是憑感覺。三類人的緊迫度不同：創作者現在就需要少數幾個、設規則的人現在每個職能都需要、跨域判斷者中期才需要現在開始佈局。</p></div>
@@ -799,7 +1064,15 @@ tr:hover td{background:var(--paper2)}
     <div class="db c2"><div class="dt" style="font-size:12px">防範方向一：數據往外流（洩漏）</div><div class="ds" style="font-size:10px">四個等級：最高機密（財報・核心技術・客戶機密，絕對不能進任何AI工具）・機密（員工薪資・人事資料，只能在嚴格權限的內部AI工具使用）・內部使用（可在授權AI工具使用）・公開（可自由使用）</div></div>
     <div class="db c1"><div class="dt" style="font-size:12px">防範方向二：錯誤數據往內進（知識庫污染）</div><div class="ds" style="font-size:10px">多數公司只防洩漏，但知識庫污染是慢性病，比洩漏更難被發現。員工貪圖方便把錯誤資訊餵進知識庫，AI學了錯誤的東西，之後所有相關場景的輸出都會出問題。製造業特別要注意——製程知識隱性部分多，容易被不準確地記錄進知識庫。</div></div>
   </div>
-  <!-- 七層設計：藍色，設計工具 -->
+  <div class="db c4" style="margin-bottom:8px;padding:12px 14px">
+    <div style="font-size:9px;font-weight:700;color:var(--amber);margin-bottom:4px">Meta案例警示（2026年4月21日）</div>
+    <div style="font-size:11px;color:#412402;line-height:1.5">Meta宣布在員工電腦安裝追蹤軟體收集鍵盤操作和滑鼠移動用於訓練AI，員工無法退出，引發強烈反彈。這說明AI資料收集有第三個防範方向：公司用什麼方式收集員工行為數據，必須在治理框架裡提前定清楚——員工知情同意的邊界、數據用途的範圍、退出機制。沒有提前定清楚，會嚴重損害員工信任，讓AI轉型從內部開始瓦解。</div>
+  </div>
+    <div class="db c4" style="margin-bottom:8px;padding:12px 14px">
+    <div style="font-size:9px;font-weight:700;color:var(--amber);margin-bottom:4px">Meta案例警示（2026年4月21日）：AI資料收集需要員工知情同意</div>
+    <div style="font-size:11px;color:#412402;line-height:1.5">Meta宣布在員工電腦安裝追蹤軟體收集鍵盤操作和滑鼠移動用於訓練AI，員工無法退出，引發強烈反彈。資訊安全不只是防洩漏和防污染，還有第三個方向：公司用什麼方式收集員工行為數據，必須在治理框架裡提前定清楚——員工知情同意的邊界、數據用途的範圍、退出機制。沒有提前定清楚，會嚴重損害員工信任，讓AI轉型從內部開始瓦解。</div>
+  </div>
+<!-- 七層設計：藍色，設計工具 -->
   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px">
     <div class="db c3" style="padding:9px 12px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:2px">層一・資訊分級</div><div style="font-size:9px;color:#042C53;line-height:1.4">最高機密・機密・內部使用・公開，四個等級，決定哪些資料能進AI</div></div>
     <div class="db c3" style="padding:9px 12px"><div style="font-size:9px;font-weight:700;color:var(--blue);margin-bottom:2px">層二・工具審核</div><div style="font-size:9px;color:#042C53;line-height:1.4">員工只能使用公司授權的AI工具清單，不能自行使用外部工具處理公司資料</div></div>
@@ -822,7 +1095,31 @@ tr:hover td{background:var(--paper2)}
 <div class="card"><h4>維度二：邊界（三類加後果）</h4><p>法規邊界（外部強制，違反就是違法）、道德邊界（公司主動選擇的價值觀）、損害公司利益的邊界（包括故意和無意）。違反後果需在員工知道邊界的同時就被告知。</p></div>
 <div class="card"><h4>維度三：資訊安全（雙向防範七層）</h4><p>雙向防範的核心邏輯：多數公司只防洩漏，但知識庫污染是更隱性的風險。七層：①資訊分級制度→②AI工具審核機制（員工不能自行使用未經審核的外部AI工具）→③入口管控→④審核機制→⑤定期清查（檢查知識庫有沒有超出等級的資訊、過時或錯誤的資訊）→⑥員工教育→⑦洩漏應變機制（洩漏發生之前就設計好）</p></div>
 <div class="card"><h4>維度四：責任歸屬（三道防線）</h4><p><strong>第一道（執行層）：</strong>日常操作者・行動決策人・IT技術執行者。<strong>第二道（監督層）：</strong>AI轉型負責人・各場景職能主管・法務合規。<strong>第三道（保證層）：</strong>現階段替代機制——每半年邀請外部顧問或同業做一次非正式框架審查，或由HR負責人定期整理基層員工真實反饋直接給老闆，確保老闆聽到的不只是主管層面過濾後的信息。</p></div>
+<h2>管控機制：七件事</h2>
+<div class="card"><h4>0・管控前置設計</h4><p>沒有管控機制，不允許上線。管控機制是上線的前提條件，不是上線後再補的事。</p></div>
+<div class="card"><h4>1・管控對象優先順序</h4><p>還沒驗證完整的・影響交付的・影響接單的・影響多個部門的・影響公司利潤的。符合越多，管控強度越高。不能所有場景用同樣的管控強度，資源會被稀釋。</p></div>
+<div class="card"><h4>2・管控指標</h4><p>準確率、異常頻率、使用率、產出品質。四個指標都要有，只看其中一個會有盲點。</p></div>
+<div class="card"><h4>3・管控頻率</h4><p>高風險場景主動持續監控。低風險場景被動觸發。頻率和風險等級掛鉤，不能一律用同樣節奏。</p></div>
+<div class="card"><h4>4・管控工具</h4><p>儀表板（即時看數字）・自動警報（異常自動通知）・定期報告（趨勢分析）。不同層級用不同工具，員工看自己的，主管看團隊的，高層看跨部門的。</p></div>
+<div class="card"><h4>5・管控責任人</h4><p>每個場景的管控都要有明確的負責人。沒有指定責任人的管控機制，出問題時沒有人負責跟進，問題會持續累積。</p></div>
+<div class="card"><h4>6・偏離處理</h4><p>發現偏離時，先判斷是哪種問題，再走對應的處理路徑。偏離處理不是臨時應變，是有設計好的標準流程可以遵循。</p></div>
+<h2>偏離處理：三條路</h2>
+<div class="card"><h4>A路：決策分類錯誤</h4><p>審核人提出說明→上升至授權層級→判斷是否確實分類錯誤。是：重新校準分類・修改規則・通知相關人員・驗證・歸檔。否：說明分類正確原因・記錄誤判・持續觀察。</p></div>
+<div class="card"><h4>B路：單次數據錯誤</h4><p>先修正這次數據→判斷是否系統性問題。是系統性：觸發C路，審核人同步提出說明。非系統性：修改參數・記錄異常・歸檔・迴歸正常。</p></div>
+<div class="card"><h4>C路：AI邏輯錯誤</h4><p>判斷影響範圍。單一職能：職能主管決定・重新定義規則・IT執行更新・驗證・歸檔。跨部門：上升授權層級・跨部門共同定義新規則・IT更新・驗證・歸檔。</p></div>
 <div class="notice" style="border-left:3px solid var(--blue);background:var(--blue-l);margin-bottom:16px"><strong style="color:var(--blue)">Oracle Fusion 2026確認的決策設計原則</strong><br>Oracle Fusion Agentic Applications for HR於2026年4月9日正式上市，其核心設計原則是：不是問AI能不能做，而是問這個決定換一個人來做結果會不會不同。有唯一正確答案的AI做，沒有唯一正確答案的人做。這個標準和框架的決策機制設計邏輯完全一致，而且是全球最大HR軟體公司用上市產品確認的。</div>
+<h2>管控機制：七件事</h2>
+<div class="card"><h4>0・管控前置設計</h4><p>沒有管控機制，不允許上線。管控機制是上線的前提條件，不是上線後再補的事。</p></div>
+<div class="card"><h4>1・管控對象優先順序</h4><p>還沒驗證完整的・影響交付的・影響接單的・影響多個部門的・影響公司利潤的。符合越多，管控強度越高。不能所有場景用同樣的管控強度，資源會被稀釋。</p></div>
+<div class="card"><h4>2・管控指標</h4><p>準確率、異常頻率、使用率、產出品質。四個指標都要有，只看其中一個會有盲點。</p></div>
+<div class="card"><h4>3・管控頻率</h4><p>高風險場景主動持續監控。低風險場景被動觸發。頻率和風險等級掛鉤，不能一律用同樣節奏。</p></div>
+<div class="card"><h4>4・管控工具</h4><p>儀表板（即時看數字）・自動警報（異常自動通知）・定期報告（趨勢分析）。不同層級用不同工具，員工看自己的，主管看團隊的，高層看跨部門的。</p></div>
+<div class="card"><h4>5・管控責任人</h4><p>每個場景的管控都要有明確的負責人。沒有指定責任人的管控機制，出問題時沒有人負責跟進，問題會持續累積。</p></div>
+<div class="card"><h4>6・偏離處理</h4><p>發現偏離時，先判斷是哪種問題，再走對應的處理路徑。偏離處理不是臨時應變，是有設計好的標準流程可以遵循。</p></div>
+<h2>偏離處理：三條路</h2>
+<div class="card"><h4>A路：決策分類錯誤</h4><p>審核人提出說明→上升至授權層級→判斷是否確實分類錯誤。是：重新校準分類・修改規則・通知相關人員・驗證・歸檔。否：說明分類正確原因・記錄誤判・持續觀察。</p></div>
+<div class="card"><h4>B路：單次數據錯誤</h4><p>先修正這次數據→判斷是否系統性問題。是系統性：觸發C路，審核人同步提出說明。非系統性：修改參數・記錄異常・歸檔・迴歸正常。</p></div>
+<div class="card"><h4>C路：AI邏輯錯誤</h4><p>判斷影響範圍。單一職能：職能主管決定・重新定義規則・IT執行更新・驗證・歸檔。跨部門：上升授權層級・跨部門共同定義新規則・IT更新・驗證・歸檔。</p></div>
 <h2>場景設計說明書與問題知識庫</h2>
 <div class="card"><h4>場景設計說明書</h4><p>每個AI場景都需要一份說明書，記錄：場景設計邏輯、人機分工說明、決策機制（含四種類型的三個維度設計）、管控機制、驗收標準、已知的風險和邊界。新人的教學材料・問題的追查依據・場景迭代的基準文件。</p></div>
 <div class="card"><h4>問題知識庫</h4><p>所有遇到的問題和處理方式都記錄在問題知識庫裡。讓組織從錯誤中學習而不是重複犯同樣的錯誤。維護責任：AI轉型負責人確保持續更新。</p></div>
@@ -928,6 +1225,26 @@ tr:hover td{background:var(--paper2)}
 </div>
 <div class="pt">
 <div style="margin-bottom:24px"><div class="ptitle">外部參考與框架治理</div><div class="pdesc">外部有哪些參考座標可以幫助做更好的判斷；這個框架本身應該怎麼被維護和更新。</div></div>
+<h2>組織變化的四種觸發模式</h2>
+<div class="card"><h4>被動觸發（大多數組織走這條路）</h4><p>競爭對手用AI做到你做不到的事，開始失去市場。優點是有明確的外部壓力推動。缺點是等到被迫才動，差距可能已經很大，而且是在最不利的時機做最急迫的改變。</p></div>
+<div class="card"><h4>機會觸發</h4><p>內部某個部門用AI跑出明顯更好的結果，被高層看到，從試點擴散。這是最健康的觸發方式——有真實數據、有內部成功案例、有願意繼續投入的動力。問題是需要等到內部有人主動嘗試，而且成果要足夠明顯才能引起高層注意。</p></div>
+<div class="card"><h4>危機觸發</h4><p>外部衝擊逼著組織在短時間內做平時不敢做的事。速度快、決心強，但在壓力下做的決定品質通常比較差，容易跳過必要的驗證步驟，長期效果不一定好。</p></div>
+<div class="card"><h4>主動觸發（最快但最難）</h4><p>老闆主動召集・思考場景・推動轉型。速度最快，但需要老闆持續在場，且必須在某個時間點產生真實成果來延續動能。如果老闆的注意力轉移，主動觸發的轉型很容易停滯。這個框架設計的出發點，就是支持主動觸發的組織。</p></div>
+<h2>中間層的三條路</h2>
+<div class="card"><h4>往上走：成為設規則或跨域判斷者</h4><p>需要主動擴大視野，願意跳出原有職能的舒適圈。組織也需要給跨域場景和機會，讓這些人有練習的地方。能走的人是少數，但這些人在AI時代最有價值。</p></div>
+<div class="card"><h4>往深走：成為某領域的專家型設規則者</h4><p>比第一條路更容易落地，因為不需要改變職能，只需要在現有職能裡把知識系統化、把規則定清楚。但如果深入的領域本身被AI大幅壓縮，這條路會走窄。選擇往深走的人，需要確認這個領域在AI時代仍然需要人的判斷。</p></div>
+<div class="card"><h4>被架空：繼續做現在的事，工作越來越少</h4><p>不是被立即開除，而是慢慢邊緣化。工作量下降、被分配到邊緣任務、在組織重組時位置消失。這個結果通常不是因為這個人能力差，而是因為組織沒有給他轉型的路徑和機會。這是中間層最常見的結果，也是框架要避免的結果。</p></div>
+<h2>組織變化的四種觸發模式</h2>
+<div class="card"><h4>被動觸發（大多數組織走這條路）</h4><p>競爭對手用AI做到你做不到的事，開始失去市場。優點是有明確的外部壓力推動。缺點是等到被迫才動，差距可能已經很大，而且是在最不利的時機做最急迫的改變。</p></div>
+<div class="card"><h4>機會觸發</h4><p>內部某個部門用AI跑出明顯更好的結果，被高層看到，從試點擴散。這是最健康的觸發方式——有真實數據、有內部成功案例、有願意繼續投入的動力。</p></div>
+<div class="card"><h4>危機觸發</h4><p>外部衝擊逼著組織在短時間內做平時不敢做的事。速度快、決心強，但在壓力下做的決定品質通常比較差，容易跳過必要的驗證步驟。</p></div>
+<div class="card"><h4>主動觸發（最快但最難）</h4><p>老闆主動召集・思考場景・推動轉型。速度最快，但需要老闆持續在場，且必須在某個時間點產生真實成果來延續動能。這個框架設計的出發點，就是支持主動觸發的組織。</p></div>
+<h2>中間層的三條路</h2>
+<div class="card"><h4>往上走：成為設規則或跨域判斷者</h4><p>需要主動擴大視野，願意跳出原有職能的舒適圈。組織也需要給跨域場景和機會。能走的人是少數，但這些人在AI時代最有價值。</p></div>
+<div class="card"><h4>往深走：成為某領域的專家型設規則者</h4><p>比第一條路更容易落地，因為不需要改變職能，只需要在現有職能裡把知識系統化、把規則定清楚。但如果深入的領域本身被AI大幅壓縮，這條路會走窄。</p></div>
+<div class="card"><h4>被架空：繼續做現在的事，工作越來越少</h4><p>不是被立即開除，而是慢慢邊緣化。工作量下降、被分配到邊緣任務、在組織重組時位置消失。這是中間層最常見的結果，也是框架要幫助避免的結果。</p></div>
+<div class="notice" style="border-left:3px solid var(--ink);background:var(--paper2);margin-bottom:16px"><strong>漢諾威工博會2026（4月21日開幕）：製造業AI轉型現場確認</strong><br>全球最大工業展會漢諾威工博會2026，主題「Think Tech Forward」，工業AI首次成為核心焦點。Rockwell Automation展示工程師用自然語言與AI互動直接建立和驗證工廠模型——從驗證模型到完整測試的控制器項目，在任何硬體部署之前就完成，大幅縮短工程週期。這不是遙遠的趨勢，是現在已經在展示的現實。對你們Tier2製造業：AI介入製造工程的速度比大多數人預期的快，客戶端的要求很快就會反映到供應鏈。</div>
+<div class="notice" style="border-left:3px solid var(--ink);background:var(--paper2);margin-bottom:16px"><strong>漢諾威工博會2026（4月21日開幕）：製造業AI轉型現場確認</strong><br>全球最大工業展會漢諾威工博會2026，主題「Think Tech Forward」，工業AI首次成為核心焦點。Rockwell Automation展示工程師用自然語言與AI互動直接建立和驗證工廠模型——在任何硬體部署之前就完成完整測試，大幅縮短工程週期。這不是遙遠的趨勢，是現在已經在展示的現實。對你們Tier2製造業：AI介入製造工程的速度比大多數人預期的快，客戶端的要求很快就會反映到供應鏈。</div>
 <h2>製造業特別觀察：隱性know-how的分叉</h2>
 <div class="card"><h4>已數位化的技術壁壘會快速消失</h4><p>已經被記錄下來、可以被系統化學習的技術知識，AI可以快速學習。如果你的競爭優勢建立在這類知識上，它的保鮮期正在縮短。</p></div>
 <div class="card"><h4>還在人腦子裡的know-how，短期反而安全，但有一次崩塌的風險</h4><p>從來沒有被系統化記錄的隱性知識，AI現在還學不到。但一旦有人把隱性知識數位化的方法跑通，整個產業壁壘會一次崩塌。台積電的策略是主動把自己的隱性知識系統化，讓競爭對手的追趕成本持續上升。</p></div>
@@ -959,7 +1276,7 @@ tr:hover td{background:var(--paper2)}
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
     <!-- 左：11條重要觀念標題清單 -->
     <div>
-      <div class="db c0" style="margin-bottom:8px"><div class="dt">重要觀念（11條）</div><div class="ds">老闆在進入任何板塊之前需要認同的思維前提</div></div>
+      <div class="db c0" style="margin-bottom:8px"><div class="dt">重要觀念（12條）</div><div class="ds">老闆在進入任何板塊之前需要認同的思維前提</div></div>
       <div style="display:flex;flex-direction:column;gap:5px">
         <div class="db c2" style="padding:9px 13px"><div style="font-size:11px;color:#712B13;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--coral);margin-right:6px">01</span>AI轉型是「10%算法，20%技術，70%人和組織改變」</div></div>
         <div class="db c2" style="padding:9px 13px"><div style="font-size:11px;color:#712B13;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--coral);margin-right:6px">02</span>地基應該從公司的價值創造路徑出發，不是從現有組織盤點</div></div>
@@ -977,7 +1294,7 @@ tr:hover td{background:var(--paper2)}
     </div>
     <!-- 右：8條CEO推進事項標題清單 -->
     <div>
-      <div class="db c5" style="margin-bottom:8px"><div class="dt">CEO重要推進事項（8條）</div><div class="ds">老闆需要親自推動的事，可以把執行分配出去，但推動必須在場</div></div>
+      <div class="db c5" style="margin-bottom:8px"><div class="dt">CEO重要推進事項（9條）</div><div class="ds">老闆需要親自推動的事，可以把執行分配出去，但推動必須在場</div></div>
       <div style="display:flex;flex-direction:column;gap:5px">
         <div class="db c6" style="padding:9px 13px"><div style="font-size:11px;color:#085041;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--teal);margin-right:6px">01</span>親自定義並確認「地基」</div></div>
         <div class="db c6" style="padding:9px 13px"><div style="font-size:11px;color:#085041;line-height:1.4"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--teal);margin-right:6px">02</span>確認第一個場景，並親自定下驗證標準與退場條件</div></div>
@@ -995,12 +1312,13 @@ tr:hover td{background:var(--paper2)}
 <div class="pt">
   <div style="margin-bottom:24px"><div class="ptitle">Takeout</div><div class="pdesc">看完11個頁籤之後的總結。11條重要觀念是思維前提，8條推進事項是行動清單。</div></div>
 
-  <h2>重要觀念（11條）</h2>
+  <h2>重要觀念（12條）</h2>
   <p style="font-size:12px;color:var(--ink3);margin-bottom:20px">這11條觀念，是整個框架的思維基礎。每一條背後都有對應的框架板塊，老闆看完前11個頁籤之後再看這裡，每一條都有具體內容支撐。</p>
 
   <div class="card">
     <h4>01 · AI轉型是「10%算法，20%技術，70%人和組織改變」</h4>
     <p>場景與工具選對了但組織沒有跟著改變，成效也會打折。真正決定成敗的是人和組織能不能跟著改變。BCG、McKinsey、Deloitte三家研究機構交叉確認的結論。</p>
+    <p style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">PwC的2026年研究進一步確認：技術只提供AI計劃價值的20%，另外80%來自重新設計工作流程、讓agents處理例行任務，以及明確定義人類的角色。這是第四個主要研究機構用客戶數據支撐的同一個結論。</p>
   </div>
   <div class="card">
     <h4>02 · 地基應該從公司的價值創造路徑出發，不是從現有組織盤點</h4>
@@ -1051,7 +1369,7 @@ tr:hover td{background:var(--paper2)}
     <p style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">Deloitte在2026年宣布全面更換美國18萬名員工的職稱，原因是現有職稱架構是為傳統工作模式設計的，已經失準。AI出現之後，現有職稱和職位設計描述的是一個不再存在的工作樣貌。Deloitte的結論和框架觀念十二完全一致：職位、技能和職涯路徑應該在近年會被重塑，而不只是調整。</p>
   </div>
 
-  <h2>CEO重要推進事項（8條）</h2>
+  <h2>CEO重要推進事項（9條）</h2>
   <p style="font-size:12px;color:var(--ink3);margin-bottom:20px">這8條推進事項，是老闆在框架推進過程中必須親自推動的事。可以把執行分配出去，但推動這件事老闆必須在場、必須表態、必須用他的權限打通阻力。</p>
 
   <div class="card">
